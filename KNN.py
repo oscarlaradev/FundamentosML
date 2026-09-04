@@ -33,7 +33,7 @@ for fila in dataset:
     ganancias_viejas = fila[1]
     clase_vieja = fila[2]
 
-    # Matemática paso a paso (Restar, luego elevar al cuadrado y sumar)
+    # Matemática paso a paso (Restar, luego elevar al cuadrado y sumar) formula euclidiana
     resta_ventas = ventas_nuevas - ventas_viejas
     resta_ganancias = ganancias_nuevas - ganancias_viejas
 
