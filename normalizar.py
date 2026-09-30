@@ -5,7 +5,7 @@ ventas_lista = []
 ganancias_lista = []
 
 # Leer el archivo de la forma tradicional
-archivo = open('datos_negocios_globales_20260819.csv', 'r')
+archivo = open('datos_ventas.csv', 'r')
 lector = csv.reader(archivo)
 
 for fila in lector:
@@ -33,7 +33,7 @@ print("MIN_GANANCIAS =", min_g)
 print("MAX_GANANCIAS =", max_g)
 
 # Guardar el nuevo archivo
-archivo_nuevo = open('ventas_normalizadas.csv', 'w')
+archivo_nuevo = open('ventas_normalizadas.csv', 'w', newline='')
 escritor = csv.writer(archivo_nuevo)
 
 for fila in dataset:

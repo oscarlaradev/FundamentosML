@@ -1,14 +1,14 @@
 import pandas as pd
 import numpy as np
 
-archivo = pd.read_csv("datos_negocios_globales_20260819.csv")
+archivo = pd.read_csv("BookInstancia_Alumnos.csv")
 print(archivo)
 
-columnas = archivo.columnas
+columnas = archivo.columns
 print(columnas)
 
 print("datos de la columna edad")
-df_edad = archivo["edad"]
+df_edad = archivo["Edad"]
 print(df_edad)
 
 print("edad que tiene el alumno con menor edad")
