@@ -1,7 +1,9 @@
+import os
 import pandas as pd
 import numpy as np
 
-archivo = pd.read_csv("BookInstancia_Alumnos.csv")
+DATASETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_Datasets")
+archivo = pd.read_csv(os.path.join(DATASETS_DIR, "BookInstancia_Alumnos.csv"))
 print(archivo)
 
 columnas = archivo.columns

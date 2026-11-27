@@ -1,5 +1,7 @@
-
+import os
 import random as rnd
+
+DATASETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_Datasets")
 
 rnd.seed(10)
 
@@ -20,7 +22,7 @@ for i in range(0, 50, 1):
 #print(Y)
 #print(clase)
 
-archivo = open("datos_ventas.csv", "w")
+archivo = open(os.path.join(DATASETS_DIR, "datos_ventas.csv"), "w")
 for i in range(len(X)):
     archivo.write(str(X[i]) + "," +
                   str(Y[i]) + "," +

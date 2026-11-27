@@ -1,8 +1,10 @@
+import os
 import matplotlib.pyplot as plt
 import pandas as pandita
 import numpy as np
 
-archivo = pandita.read_csv("BookInstancia_Alumnos.csv")
+DATASETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_Datasets")
+archivo = pandita.read_csv(os.path.join(DATASETS_DIR, "BookInstancia_Alumnos.csv"))
 print(archivo)
 
 genero_label = ["f", "m"]

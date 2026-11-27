@@ -1,8 +1,11 @@
+import os
 import pandas as pd
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
+DATASETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_Datasets")
+
 # 1. Cargar el archivo original (pandas detecta los encabezados automáticamente)
-df = pd.read_csv('datos_negocios_globales_20260819.csv')
+df = pd.read_csv(os.path.join(DATASETS_DIR, 'datos_negocios_globales_20260819.csv'))
 
 # 2. Seleccionar las 3 columnas y eliminar filas con celdas vacías (dropna)
 columnas = ['precio_actual', 'volumen_promedio', 'margen_bruto']
@@ -21,7 +24,7 @@ df_normalizado = pd.DataFrame(arreglo_norm, columns=columnas)
 df_estandarizado = pd.DataFrame(arreglo_est, columns=columnas)
 
 # 6. Guardar los nuevos archivos CSV sin la columna de índices
-df_normalizado.to_csv('negocios_normalizados.csv', index=False)
-df_estandarizado.to_csv('negocios_estandarizados.csv', index=False)
+df_normalizado.to_csv(os.path.join(DATASETS_DIR, 'negocios_normalizados.csv'), index=False)
+df_estandarizado.to_csv(os.path.join(DATASETS_DIR, 'negocios_estandarizados.csv'), index=False)
 
 print("¡Archivos generados y transformados exitosamente!")

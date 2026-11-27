@@ -1,0 +1,21 @@
+﻿No_Caso,Edad,Ingresos_Anuales_kUSD,Puntaje_Credito,Horas_Semanales_Trabajo,Nivel_Educativo,Educacion_Num,Z_Bajo_Riesgo,Z_Alto_Rendimiento,Z_Estudiante_Inactivo,Z_Conservador,Clase_Real,Clase_Predicha,Acierto
+Caso 1,1.85,2.06,13.33,36.36,Preparatoria,20,0.1451,-0.0896,0.9492,-0.0026,Estudiante_Inactivo,Estudiante_Inactivo,True
+Caso 2,94.44,14.4,68.33,0.0,Jubilado,30,-0.1323,-0.0426,0.0129,1.1571,Conservador,Conservador,True
+Caso 3,29.63,40.74,50.0,72.73,Licenciatura,40,0.5412,0.2394,0.1925,0.0321,Bajo_Riesgo,Bajo_Riesgo,True
+Caso 4,46.3,67.08,78.33,80.0,Maestria,60,0.1143,0.7552,0.1388,-0.0001,Alto_Rendimiento,Alto_Rendimiento,True
+Caso 5,5.56,4.53,20.0,40.0,Preparatoria,20,0.1383,-0.0561,0.8875,0.0324,Estudiante_Inactivo,Estudiante_Inactivo,True
+Caso 6,90.74,16.87,71.67,0.0,Jubilado,30,-0.3539,0.0941,0.1718,1.0837,Conservador,Conservador,True
+Caso 7,22.22,34.16,38.33,72.73,Licenciatura,40,0.7368,0.085,0.199,-0.0156,Bajo_Riesgo,Bajo_Riesgo,True
+Caso 8,61.11,87.65,95.0,87.27,Doctorado,80,0.0291,1.0502,-0.0585,-0.01,Alto_Rendimiento,Alto_Rendimiento,True
+Caso 9,7.41,6.17,25.0,45.45,Preparatoria,20,0.1903,-0.0524,0.8143,0.0497,Estudiante_Inactivo,Estudiante_Inactivo,True
+Caso 10,79.63,21.81,58.33,27.27,Licenciatura,40,0.4816,-0.1403,-0.2209,0.8779,Conservador,Conservador,True
+Caso 11,38.89,54.73,66.67,72.73,Maestria,60,0.142,0.5934,0.2716,0.0006,Bajo_Riesgo,Alto_Rendimiento,False
+Caso 12,57.41,81.89,91.67,90.91,Maestria,60,0.2266,0.8836,-0.1333,0.0316,Alto_Rendimiento,Alto_Rendimiento,True
+Caso 13,3.7,0.82,6.67,29.09,Preparatoria,20,0.1866,-0.1413,0.9308,0.0258,Estudiante_Inactivo,Estudiante_Inactivo,True
+Caso 14,98.15,12.76,63.33,0.0,Jubilado,30,0.1315,-0.1885,-0.1704,1.2219,Conservador,Conservador,True
+Caso 15,25.93,36.63,43.33,72.73,Licenciatura,40,0.6707,0.138,0.1808,0.0156,Bajo_Riesgo,Bajo_Riesgo,True
+Caso 16,48.15,68.72,81.67,81.82,Maestria,60,0.1071,0.7785,0.1091,0.0135,Alto_Rendimiento,Alto_Rendimiento,True
+Caso 17,12.96,13.58,35.0,63.64,Licenciatura,40,0.4835,-0.0478,0.5291,0.0393,Estudiante_Inactivo,Estudiante_Inactivo,True
+Caso 18,81.48,20.16,61.67,18.18,Licenciatura,40,0.1773,-0.0435,-0.0495,0.9137,Conservador,Conservador,True
+Caso 19,35.19,50.62,60.0,72.73,Licenciatura,40,0.3156,0.45,0.2179,0.0221,Bajo_Riesgo,Alto_Rendimiento,False
+Caso 20,64.81,95.88,98.33,94.55,Doctorado,80,0.1799,1.0882,-0.2289,-0.028,Alto_Rendimiento,Alto_Rendimiento,True

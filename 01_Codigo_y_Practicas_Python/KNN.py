@@ -1,11 +1,14 @@
 import csv
+import os
 import statistics
+
+DATASETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_Datasets")
 
 # 1. Preparar una lista vacía para guardar los datos
 dataset = []
 
 # 2. Abrir el archivo y leerlo línea por línea
-archivo = open('datos_ventas.csv', 'r')
+archivo = open(os.path.join(DATASETS_DIR, 'datos_ventas.csv'), 'r')
 lector = csv.reader(archivo)
 
 for fila in lector:

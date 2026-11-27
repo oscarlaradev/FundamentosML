@@ -1,8 +1,10 @@
+import os
 import numpy as np
 import pandas as pd
 
+DATASETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_Datasets")
 # Cargar el archivo CSV
-archivo = pd.read_csv("datos_negocios_globales_20260819.csv")
+archivo = pd.read_csv(os.path.join(DATASETS_DIR, "datos_negocios_globales_20260819.csv"))
 print(archivo)
 
 # Mostrar las columnas del DataFrame

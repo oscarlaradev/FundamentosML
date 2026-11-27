@@ -1,5 +1,8 @@
 import csv
+import os
 import statistics
+
+DATASETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_Datasets")
 
 # 1. Preparar listas vacías para guardar los datos
 dataset = []
@@ -8,7 +11,7 @@ columna_volumen = []
 columna_margen = []
 
 # 2. Abrir la instancia de datos
-archivo = open('datos_negocios_globales_20260819.csv', 'r', encoding='utf-8')
+archivo = open(os.path.join(DATASETS_DIR, 'datos_negocios_globales_20260819.csv'), 'r', encoding='utf-8')
 lector = csv.reader(archivo)
 
 # Leer y saltar la primera fila (los encabezados)
@@ -61,11 +64,11 @@ media_mar = statistics.mean(columna_margen)
 desv_mar = statistics.stdev(columna_margen)
 
 # 6. Preparar los archivos de salida
-archivo_norm = open('negocios_normalizados.csv', 'w', newline='', encoding='utf-8')
+archivo_norm = open(os.path.join(DATASETS_DIR, 'negocios_normalizados.csv'), 'w', newline='', encoding='utf-8')
 escritor_norm = csv.writer(archivo_norm)
 escritor_norm.writerow(['precio_norm', 'volumen_norm', 'margen_norm'])
 
-archivo_est = open('negocios_estandarizados.csv', 'w', newline='', encoding='utf-8')
+archivo_est = open(os.path.join(DATASETS_DIR, 'negocios_estandarizados.csv'), 'w', newline='', encoding='utf-8')
 escritor_est = csv.writer(archivo_est)
 escritor_est.writerow(['precio_est', 'volumen_est', 'margen_est'])
 

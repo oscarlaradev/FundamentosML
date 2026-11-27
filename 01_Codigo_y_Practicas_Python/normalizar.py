@@ -1,11 +1,14 @@
 import csv
+import os
+
+DATASETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "02_Datasets")
 
 dataset = []
 ventas_lista = []
 ganancias_lista = []
 
 # Leer el archivo de la forma tradicional
-archivo = open('datos_ventas.csv', 'r')
+archivo = open(os.path.join(DATASETS_DIR, 'datos_ventas.csv'), 'r')
 lector = csv.reader(archivo)
 
 for fila in lector:
@@ -33,7 +36,7 @@ print("MIN_GANANCIAS =", min_g)
 print("MAX_GANANCIAS =", max_g)
 
 # Guardar el nuevo archivo
-archivo_nuevo = open('ventas_normalizadas.csv', 'w', newline='')
+archivo_nuevo = open(os.path.join(DATASETS_DIR, 'ventas_normalizadas.csv'), 'w', newline='')
 escritor = csv.writer(archivo_nuevo)
 
 for fila in dataset:
