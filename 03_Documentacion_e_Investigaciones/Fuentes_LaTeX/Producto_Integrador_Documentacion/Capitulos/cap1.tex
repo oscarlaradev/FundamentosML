@@ -1,0 +1,80 @@
+\chapter[Planteamiento y Diseño Experimental]{Planteamiento del Producto Integrador y Diseño Experimental}
+
+Al evaluar algoritmos de aprendizaje automático supervisado, no resulta estadísticamente válido emitir conclusiones a partir de una sola corrida sobre una única división de entrenamiento y prueba. Una partición particular puede beneficiar o perjudicar artificialmente a un clasificador y ocultar su comportamiento real ante datos nuevos \parencite{demsar2006statistical, hastie2009elements}. En este \textbf{Producto Integrador} aplicamos el protocolo experimental completo desarrollado en la asignatura \emph{Fundamentos de Machine Learning} para comparar tres técnicas de clasificación ---\textbf{Red Neuronal Artificial (RNA)}, \textbf{Regresión Logística (RL)} y \textbf{$K$ Vecinos Más Cercanos (KNN)}--- sobre nuestra instancia financiera de empresas globales.
+
+\section{Objetivo y Lineamientos del Proyecto}
+
+Nuestro objetivo es determinar, con respaldo estadístico a un nivel de confianza del $95\%$ ($\alpha = 0.05$), qué modelo logra el mejor desempeño y estabilidad al clasificar empresas internacionales según su macro-región económica a partir de $18$ indicadores financieros cuantitativos.
+
+Para cumplir con las especificaciones establecidas para la entrega, se respetaron dos reglas estrictas:
+\begin{enumerate}
+    \item \textbf{Conservación intacta de \texttt{Main.py}:} Mantuvimos sin alteraciones la estructura, las validaciones, los parámetros de los algoritmos y las pruebas estadísticas del programa base, modificando únicamente la línea~62 correspondiente a la ruta del archivo CSV (\texttt{ruta\_csv}).
+    \item \textbf{Duplicación y adaptación de nuestra instancia de negocios:} Conservamos sin cambios nuestro archivo original (\path{datos_negocios_globales_20260819.csv}) y trabajamos sobre una copia duplicada y adaptada (\path{datos_negocios_globales_adaptado.csv}) para cumplir con el formato estricto de atributos numéricos y clase nominal.
+\end{enumerate}
+
+\section{Justificación de los Parámetros de Configuración}
+
+En la Sección~1 de \texttt{Main.py} se establecen cuatro constantes experimentales que rigen todo el estudio:
+\begin{itemize}
+    \item \textbf{Treinta ejecuciones independientes (\texttt{n\_ejecuciones = 30}):} Como se fundamenta mediante el \textbf{Teorema del Límite Central}, ejecutar el experimento al menos $30$ veces bajo distintas particiones nos da la seguridad estadística de que el promedio muestral obtenido es estable y confiable, permitiendo además aplicar pruebas estadísticas por bloques \parencite{demsar2006statistical}.
+    \item \textbf{Proporción de prueba del $20\%$ (\texttt{porcentaje\_prueba = 0.20}):} Empleamos la división estándar $80/20$, destinando el $80\%$ de las empresas al entrenamiento de cada modelo y reservando el $20\%$ restante para probar su capacidad de generalización sobre registros no vistos.
+    \item \textbf{Nivel de significancia ($\alpha = 0.05$):} De manera complementaria al nivel de confianza del $95\%$ empleado en las pruebas de bondad de ajuste de Estadística Aplicada ($95\%$ de confianza $\leftrightarrow 5\%$ de significancia $= 0.05$), este umbral controla el error máximo aceptado para rechazar la hipótesis nula en las pruebas de Friedman y Nemenyi.
+    \item \textbf{Cantidad de vecinos (\texttt{n\_vecinos = 5}):} Se consulta el voto mayoritario de los $5$ vecinos más cercanos bajo distancia euclidiana \parencite{geron2022hands}.
+\end{itemize}
+
+\begin{definicion}[title={Criterio de Decisión Estadística mediante $p$-valor}]
+Fijado el nivel de significancia $\alpha = 0.05$ (nivel de confianza del $95\%$), rechazamos la hipótesis nula $H_0$ cuando el $p$-valor obtenido satisface $p < 0.05$. Si $p \ge 0.05$, no existe evidencia suficiente para afirmar que las diferencias observadas entre los algoritmos sean sistemáticas.
+\end{definicion}
+
+\section{Flujo General del Programa \texttt{Main.py}}
+
+El script ejecuta once bloques secuenciales desde la lectura y validación del archivo hasta la inferencia estadística y la generación de gráficas, tal como se ilustra en la Figura~\ref{fig:arquitectura_main}.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+    scale=0.88, transform shape,
+    font=\footnotesize\sffamily,
+    stepbox/.style={draw=IcdiaDark, fill=IcdiaLight, text=IcdiaDark, rounded corners=2mm, minimum width=3.5cm, minimum height=0.88cm, align=center, thick, inner sep=4pt},
+    procbox/.style={draw=IcdiaTeal, fill=IcdiaTealLight, text=IcdiaTeal, rounded corners=2mm, minimum width=3.5cm, minimum height=0.88cm, align=center, thick, inner sep=4pt},
+    statbox/.style={draw=IcdiaOrange, fill=IcdiaOrangeLight, text=IcdiaOrange, rounded corners=2mm, minimum width=3.5cm, minimum height=0.88cm, align=center, thick, inner sep=4pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=IcdiaDark}
+]
+  \node[stepbox] (s1) at (0, 0) {\textbf{1--2. Carga y Validación}\\CSV numérico + clase nominal\\($n=100, d=18, C=3$)};
+  \node[procbox] (s2) at (4.5, 0) {\textbf{4.1 Split Estratificado}\\$80\%$ Train / $20\%$ Test\\(\texttt{semilla = i + 1})};
+  \node[procbox] (s3) at (9.0, 0) {\textbf{4.2 Estandarización $Z$}\\\texttt{fit\_transform(Train)}\\\texttt{transform(Test)}};
+
+  \node[stepbox] (m1) at (0, -2.1) {\textbf{4.3 Modelo 1: RNA}\\MLP $(10,)$, ReLU, \texttt{lbfgs}\\Entrena $\to$ Predice $\to$ Evalúa};
+  \node[stepbox] (m2) at (4.5, -2.1) {\textbf{4.4 Modelo 2: RL}\\Reg. Logística, $C=1.0$\\Entrena $\to$ Predice $\to$ Evalúa};
+  \node[stepbox] (m3) at (9.0, -2.1) {\textbf{4.5 Modelo 3: KNN}\\\(k=5\), Euclidiana, Uniforme\\Entrena $\to$ Predice $\to$ Evalúa};
+
+  \node[statbox] (st1) at (2.25, -4.2) {\textbf{5--7. Resumen y Rangos}\\Tabla 30$\times$3, Media, $\sigma$,\\Mediana y Rangos promedio};
+  \node[statbox] (st2) at (6.75, -4.2) {\textbf{8--10. Inferencia ($\alpha=0.05$)}\\Friedman ($\chi^2_F$), Nemenyi\\y $W$ de Kendall + Gráficas};
+
+  \draw[arr] (s1) -- (s2);
+  \draw[arr] (s2) -- (s3);
+  \draw[arr] (s3.south) -- ++(0,-0.45) -| (m1.north);
+  \draw[arr] (s3.south) -- ++(0,-0.45) -| (m2.north);
+  \draw[arr] (s3.south) -- ++(0,-0.45) -| (m3.north);
+  \draw[arr] (m1.south) -- ++(0,-0.45) -| (st1.north);
+  \draw[arr] (m2.south) -- ++(0,-0.45) -| (st1.north);
+  \draw[arr] (m3.south) -- ++(0,-0.45) -| (st2.north);
+  \draw[arr] (st1) -- (st2);
+
+  \node[draw=IcdiaAccent, dashed, rounded corners=3mm, inner sep=6pt, fit=(s2)(s3)(m1)(m2)(m3), label={[font=\scriptsize\bfseries\sffamily, text=IcdiaBlue]above:Ciclo Experimental Repetido $N = 30$ Veces ($i = 0 \dots 29$)}] {};
+\end{tikzpicture}
+\caption{Diagrama de flujo del procedimiento implementado en \texttt{Main.py}.}
+\label{fig:arquitectura_main}
+\end{figure}
+
+El Listado~\ref{lst:config_main} muestra la línea~62 de \texttt{Main.py}, único ajuste realizado para enlazar nuestra instancia adaptada.
+
+\begin{lstlisting}[style=icdiapython, caption={Configuración inicial de \texttt{productointegrador/Main.py} apuntando a nuestra instancia adaptada.}, label={lst:config_main}, firstnumber=61]
+# 1. CONFIGURACIÓN DEL EXPERIMENTO
+ruta_csv = "datos_negocios_globales_adaptado.csv"
+
+n_ejecuciones = 30
+porcentaje_prueba = 0.20
+alfa = 0.05
+n_vecinos = 5
+\end{lstlisting}

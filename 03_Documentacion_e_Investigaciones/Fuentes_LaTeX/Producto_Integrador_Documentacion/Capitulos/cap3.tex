@@ -1,0 +1,109 @@
+\chapter[Explicación Detallada del Código Completo]{Explicación Técnica Completa de \texttt{Main.py} (Secciones 0 a 11)}
+
+En este capítulo explicamos a detalle el funcionamiento de cada bloque que conforma el programa \path{productointegrador/Main.py} ($516$ líneas), desde la carga y validación de nuestra instancia hasta las pruebas estadísticas y gráficas finales. El código íntegro con todas sus líneas numeradas se incluye en el Capítulo~6.
+
+\section{Sección 0: Importación de Librerías (Líneas 1--59)}
+
+El bloque inicial importa las herramientas científicas del ecosistema Python requeridas para manipular matrices, ejecutar aprendizaje automático y validar hipótesis estadísticas:
+\begin{itemize}
+    \item \texttt{numpy} (\texttt{np}): Verifica la finitud numérica de cada atributo mediante \texttt{np.isfinite()} y gestiona valores indefinidos (\texttt{np.nan}, \texttt{np.isnan()}) en caso de empate total entre modelos.
+    \item \texttt{pandas} (\texttt{pd}): Lee el CSV como texto controlado (\texttt{pd.read\_csv}), separa columnas de entrada y salida, ejecuta coerción numérica, contabiliza frecuencias de clase, calcula rangos por fila y exporta las tablas resultantes a CSV.
+    \item \texttt{matplotlib.pyplot} (\texttt{plt}): Construye y renderiza las tres visualizaciones finales (curva por ejecución, diagrama de cajas y barras de rangos).
+    \item \texttt{scikit\_posthocs} (\texttt{sp}): Ejecuta la prueba múltiple \emph{post-hoc} de Nemenyi (\texttt{sp.posthoc\_nemenyi\_friedman}) para comparar algoritmos por pares tras detectar diferencias globales.
+    \item \texttt{scipy.stats.friedmanchisquare}: Aplica la prueba no paramétrica de Friedman sobre las exactitudes emparejadas de las $30$ ejecuciones.
+    \item \texttt{sklearn.model\_selection.train\_test\_split}: Divide $(X, y)$ en entrenamiento y prueba conservando las proporciones de clase (\texttt{stratify=y}).
+    \item \texttt{sklearn.preprocessing.StandardScaler}: Estandariza los atributos numéricos a media $0$ y desviación estándar $1$ (\textit{puntuación $Z$}).
+    \item \texttt{sklearn.metrics.accuracy\_score}: Calcula la exactitud como razón de aciertos entre el total de instancias evaluadas.
+    \item \textbf{Clasificadores evaluados:} \texttt{MLPClassifier} (Red Neuronal Artificial), \texttt{LogisticRegression} (Regresión Logística) y \texttt{KNeighborsClassifier} ($K$ Vecinos Más Cercanos).
+\end{itemize}
+
+\section{Sección 1: Configuración del Experimento (Líneas 60--81)}
+
+Define las constantes globales del experimento. Aquí se realizó el \textbf{único cambio sobre el código original} (línea~62), sustituyendo \texttt{ruta\_csv = "iris.csv"} por \texttt{ruta\_csv =} \path{"datos_negocios_globales_adaptado.csv"}. Asimismo establece:
+\begin{itemize}
+    \item \texttt{n\_ejecuciones = 30}: Mínimo estadístico práctico respaldado por el Teorema del Límite Central para obtener estimaciones confiables.
+    \item \texttt{porcentaje\_prueba = 0.20}: Reserva el $20\%$ de los datos para prueba y destina el $80\%$ al entrenamiento.
+    \item \texttt{alfa = 0.05}: Umbral de significancia estadística complementario al nivel de confianza del $95\%$ (análogo al usado en pruebas de bondad de ajuste en Estadística Aplicada).
+    \item \texttt{n\_vecinos = 5}: Parámetro $k$ de consulta para el algoritmo KNN.
+\end{itemize}
+
+\section{Sección 2: Carga y Validación Estricta del Dataset (Líneas 82--163)}
+
+Esta sección implementa un filtro de integridad defensivo para garantizar el requisito de \textbf{atributos numéricos finitos y clase nominal}:
+\begin{enumerate}
+    \item \textbf{Lectura controlada (\texttt{dtype=str, keep\_default\_na=False}):} Lee todas las celdas como cadenas literales para evitar que códigos ordinales como \texttt{"01"} pierdan el cero inicial o que etiquetas válidas como \texttt{"NA"} se interpreten erróneamente como nulos. Posteriormente valida que el CSV no esté vacío y posea al menos dos columnas ($1$ atributo $+$ $1$ clase).
+    \item \textbf{Separación de entradas y clase (\texttt{iloc}):} Toma todas las columnas hasta la penúltima como matriz de atributos \texttt{X\_original = instancia.iloc[:, :-1]}, y extrae la última columna como vector de clases nominales \texttt{y = instancia.iloc[:, -1].str.strip()}, eliminando espacios accidentales y verificando con \texttt{y.eq("").any()} que ninguna etiqueta esté vacía.
+    \item \textbf{Validación numérica de atributos:} Convierte cada columna de \texttt{X\_original} con \texttt{pd.to\_numeric(errors="coerce")} e inspecciona elemento a elemento mediante \texttt{~np.isfinite()}. Si detecta texto, vacíos o infinitos, aborta mostrando la columna problemática y tres ejemplos.
+    \item \textbf{Validación de clases para estratificación:} Calcula \texttt{conteo\_clases = y.value\_counts()}, verificando \texttt{n\_clases >= 2} y \texttt{conteo\_clases.min() >= 2}. Finalmente imprime en consola el resumen de registros ($100$), atributos ($18$), columna de clase (\texttt{region}), clases ($3$) y conteo por clase.
+\end{enumerate}
+
+\section{Sección 3: Listas Emparejadas de Almacenamiento (Líneas 165--172)}
+
+Inicializa tres listas vacías (\texttt{resultados\_rna}, \texttt{resultados\_rl} y \texttt{resultados\_knn}). El índice $i$ de las tres listas corresponderá exactamente a la misma partición de entrenamiento/prueba en la iteración $i$, lo cual resulta indispensable para las pruebas estadísticas emparejadas por bloques de las Secciones~7 y~8.
+
+\section{Sección 4: Ciclo de 30 Ejecuciones, Preprocesamiento y Modelado (Líneas 173--316)}
+
+Dentro del bucle \texttt{for i in range(n\_ejecuciones):} se ejecutan secuencialmente seis subetapas:
+
+\subsection{Control de Semilla (\texttt{semilla = i + 1})}
+Genera semillas deterministas crecientes ($1, 2, \dots, 30$). Esto asegura que cada ejecución evalúe una partición diferente (evitando repetir el mismo resultado) pero totalmente reproducible si se requiere auditar una corrida específica.
+
+\subsection{Subsección 4.1: Split Validation Estratificada}
+Ejecuta \texttt{train\_test\_split(X, y, test\_size=0.20, stratify=y, random\_state=semilla)}. El argumento \texttt{stratify=y} mantiene proporcionalmente la distribución original ($44\% / 30\% / 26\%$) tanto en las $80$ empresas de entrenamiento como en las $20$ de prueba (Tabla~\ref{tab:split_estratificado}). Además verifica que ninguna clase desaparezca en entrenamiento o prueba y que existan al menos $n_{\text{vecinos}} = 5$ registros de entrenamiento.
+
+\begin{table}[!ht]
+\centering
+\caption{Distribución exacta de registros tras el \textit{split} estratificado $80/20$ en cada ejecución.}
+\label{tab:split_estratificado}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\rowcolor{IcdiaDark}
+\color{white}\textbf{Clase (\texttt{region})} &
+\color{white}\textbf{Total ($100\%$)} &
+\color{white}\textbf{Entrenamiento ($80\%$)} &
+\color{white}\textbf{Prueba ($20\%$)} &
+\color{white}\textbf{Proporción} \\
+\midrule
+\texttt{America}       & $44$ & $35$ & $9$ & $44.0\%$ \\
+\texttt{Europa}        & $30$ & $24$ & $6$ & $30.0\%$ \\
+\texttt{Asia-Pacifico} & $26$ & $21$ & $5$ & $26.0\%$ \\
+\midrule
+\textbf{Total}         & $\mathbf{100}$ & $\mathbf{80}$ & $\mathbf{20}$ & $\mathbf{100.0\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Subsección 4.2: Estandarización $Z$ sin Fuga de Datos (\textit{Data Leakage})}
+Aplica \texttt{StandardScaler()} transformando cada atributo $j$ mediante su puntuación $Z$:
+\begin{equation}
+    z_{i,j} = \frac{x_{i,j} - \mu_j^{\text{train}}}{\sigma_j^{\text{train}}}
+\end{equation}
+Es fundamental distinguir este método de la normalización $[0, 1]$ (Min-Max): la estandarización centra los datos en media cero y varianza unitaria respecto a $\mu$ y $\sigma$. Asimismo, el código ejecuta \texttt{scaler.fit\_transform(X\_train)} y luego \texttt{scaler.transform(X\_test)}: los parámetros $\mu_j^{\text{train}}$ y $\sigma_j^{\text{train}}$ se calculan \textbf{únicamente} con el conjunto de entrenamiento y nunca sobre el dataset completo, previniendo así la \textbf{fuga de datos (\textit{Data Leakage})} \parencite{kaufman2012leakage, geron2022hands}.
+
+\subsection{Subsecciones 4.3, 4.4 y 4.5: Los Tres Modelos y sus 4 Fases Obligatorias}
+Cada algoritmo recibe exactamente los mismos arreglos estandarizados \texttt{X\_train} y \texttt{X\_test}, atravesando invariablemente cuatro fases: (1) \textbf{Entrenamiento} (\texttt{.fit(X\_train, y\_train)}), (2) \textbf{Predicción} (\texttt{.predict(X\_test)}), (3) \textbf{Evaluación} (\texttt{accuracy\_score(y\_test, pred)}) y (4) \textbf{Almacenamiento} (\texttt{.append(accuracy)}). Sus configuraciones exactas son:
+\begin{itemize}
+    \item \textbf{Modelo 1 --- Red Neuronal Artificial (\texttt{MLPClassifier}):} Una capa oculta de $10$ neuronas, activación \texttt{relu}, optimizador cuasi-Newton \texttt{solver="lbfgs"}, \texttt{max\_iter=2000} y \texttt{random\_state=semilla} \parencite{bishop2006pattern}.
+    \item \textbf{Modelo 2 --- Regresión Logística (\texttt{LogisticRegression}):} Clasificación multinomial mediante \texttt{solver="lbfgs"}, regularización $L_2$ con \texttt{C=1.0} y \texttt{max\_iter=2000} \parencite{hastie2009elements}.
+    \item \textbf{Modelo 3 --- $K$ Vecinos Más Cercanos (\texttt{KNeighborsClassifier}):} Consulta $k = 5$ vecinos más cercanos bajo distancia euclidiana (\texttt{metric="euclidean"}) con voto uniforme (\texttt{weights="uniform"}) \parencite{pedregosa2011scikit}.
+\end{itemize}
+Finalmente, la Subsección~4.6 imprime en consola el desempeño de las tres técnicas para cada iteración de la $01$ a la $30$.
+
+\section{Secciones 5, 6 y 7: Tablas, Estadística Descriptiva y Rangos (Líneas 317--379)}
+
+\begin{itemize}
+    \item \textbf{Sección 5 (Tabla de Resultados):} Construye el \texttt{DataFrame} \texttt{resultados} ($30 \times 3$), lo indexa de $1$ a $30$ bajo el nombre \texttt{"Ejecucion"}, lo imprime redondeado a $4$ decimales y exporta la precisión completa sin redondeo al archivo \texttt{resultados\_algoritmos.csv}.
+    \item \textbf{Sección 6 (Estadística Descriptiva):} Calcula sobre las $30$ corridas la \texttt{Media}, \texttt{Mediana}, \texttt{Desviacion} (desviación estándar muestral), \texttt{Minimo} y \texttt{Maximo} de cada algoritmo, exportando la tabla a \texttt{estadistica\_descriptiva.csv}.
+    \item \textbf{Sección 7 (Rangos por Ejecución):} Ejecuta \texttt{resultados.rank(axis=1, ascending=False, method="average")}. Dentro de cada fila (\texttt{axis=1}), otorga rango $1$ al mayor \emph{accuracy} (\texttt{ascending=False}), $2$ al segundo y $3$ al tercero. Cuando existen empates (\texttt{method="average"}), promedia los rangos involucrados: si dos empatan en primer lugar reciben $(1+2)/2 = 1.5$ y el tercero recibe $3$; si empatan dos en segundo lugar reciben $(2+3)/2 = 2.5$; y si empatan los tres reciben $(1+2+3)/3 = 2.0$. Después calcula \texttt{rangos\_promedio = rangos.mean().sort\_values()} (donde un \textbf{menor rango promedio} indica superioridad global) y guarda \texttt{rangos\_algoritmos.csv}.
+\end{itemize}
+
+\section{Secciones 8, 9, 10 y 11: Pruebas Estadísticas, Concordancia y Gráficas (Líneas 380--516)}
+
+\begin{itemize}
+    \item \textbf{Sección 8 (Prueba de Friedman):} Si todos los algoritmos empatan en todas las filas (\texttt{(resultados.nunique(axis=1) == 1).all()}), declara la prueba indefinida (\texttt{np.nan}) para evitar división por cero. En caso contrario, ejecuta \texttt{friedmanchisquare(RNA, RL, KNN)} obteniendo el estadístico $\chi^2_F$ y su $p$-valor para contrastar $H_0$ (igualdad entre modelos) frente a $H_1$ (al menos un modelo difiere).
+    \item \textbf{Sección 9 (Interpretación y Post-Hoc de Nemenyi):} Si \texttt{p\_valor < alfa} ($0.05$), rechaza $H_0$ y llama a \path{sp.posthoc_nemenyi_friedman(resultados)} generando la matriz simétrica de $p$-valores por pares (\path{resultados_posthoc.csv}). A continuación evalúa los tres pares únicos (\texttt{RNA vs RL}, \texttt{RNA vs KNN}, \texttt{RL vs KNN}); cuando \texttt{p\_par < alfa}, identifica automáticamente cuál obtuvo el menor rango promedio. Si \texttt{p\_valor >= alfa}, omite la prueba \emph{post-hoc}.
+    \item \textbf{Sección 10 (Coeficiente $W$ de Kendall):} Mide la concordancia en el ordenamiento de los $k=3$ modelos a través de las $n=30$ ejecuciones mediante $W = \chi^2_F / (n(k - 1)) \in [0, 1]$.
+    \item \textbf{Sección 11 (Gráficas):} Genera automáticamente tres ventanas gráficas con \texttt{matplotlib}: (11.1) curva de exactitud por ejecución, (11.2) diagrama de cajas comparativo y (11.3) diagrama de barras de los rangos promedio de Friedman.
+\end{itemize}

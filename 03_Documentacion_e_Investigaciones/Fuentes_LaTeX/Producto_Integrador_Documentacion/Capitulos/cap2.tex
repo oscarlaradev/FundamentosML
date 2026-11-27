@@ -1,0 +1,94 @@
+\chapter[Adaptación de la Instancia]{Verificación de la Instancia Original y Adaptación a Atributos Numéricos con Clase Nominal}
+
+Un requisito fundamental para que el programa funcione correctamente es que la instancia de entrada cumpla estrictamente con dos condiciones: \textbf{todos los atributos predictores deben ser numéricos finitos} (sin textos, fechas, celdas vacías ni valores infinitos) y \textbf{la última columna debe representar la clase nominal}. En este capítulo revisamos nuestra instancia original (\path{datos_negocios_globales_20260819.csv}), comprobamos por qué no podía usarse directamente sin adaptarla y documentamos la preparación de la copia adaptada (\path{datos_negocios_globales_adaptado.csv}).
+
+\section{Revisión de la Instancia Original}
+
+Nuestra instancia original \path{datos_negocios_globales_20260819.csv} contiene información bursátil y contable de \textbf{111 empresas globales} distribuidas en \textbf{35 columnas} ($6$ columnas de texto/fecha, $28$ columnas numéricas y la columna final \texttt{region}).
+
+Al probar el archivo original con las reglas de validación de la Sección~2 de \texttt{Main.py}, encontramos tres problemas que impedían su ejecución directa:
+
+\begin{enumerate}
+    \item \textbf{Columnas de atributos no numéricos:} Las variables \texttt{ticker}, \texttt{nombre}, \texttt{sector}, \texttt{industria}, \texttt{pais} y \texttt{fecha\_descarga} son cadenas de texto. Cuando \texttt{Main.py} intenta convertir todos los atributos con \texttt{pd.to\_numeric(..., errors="coerce")} y revisar su finitud mediante \texttt{~np.isfinite(...)}, se detiene inmediatamente con una excepción \texttt{ValueError} en la primera columna (\texttt{ticker}), como se observa en la salida de consola de la Figura~\ref{fig:captura_error_orig}.
+    \item \textbf{Columna totalmente vacía y datos faltantes:} La columna \texttt{activos\_totales} carece de valores en los $111$ registros ($100\%$ vacía), mientras que otras $18$ métricas presentan huecos contables (por ejemplo, \texttt{flujo\_libre\_caja} con $24$ celdas vacías y \texttt{ebitda}, \texttt{deuda\_capital}, \texttt{dividendo\_anual} y \texttt{rendimiento\_dividendo} con $20$). Cualquier celda vacía dispara igualmente el rechazo del script.
+    \item \textbf{Clases minoritarias en \texttt{region} incompatibles con el split $80/20$:} La variable de clase original poseía $10$ categorías, incluyendo regiones con apenas $2$ o $3$ empresas (\texttt{India}: $3$, \texttt{Oceanía (Australia/NZ)}: $2$, \texttt{Corea del Sur}: $2$). Al dividir estratificadamente con \texttt{test\_size=0.20}, las clases con $2$ registros asignan $0$ elementos al conjunto de prueba, activando la validación de error de \texttt{Main.py}.
+\end{enumerate}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.98\textwidth]{Images/captura_error_original.png}
+\caption{Error de validación arrojado en consola al intentar cargar la instancia original sin depurar.}
+\label{fig:captura_error_orig}
+\end{figure}
+
+\begin{importante}[title={Por qué no se realizó imputación global previa}]
+Para rellenar los espacios vacíos pudo haberse calculado el promedio o la mediana de toda la tabla antes de guardarla; sin embargo, eso habría introducido valores sintéticos y generado \textbf{fuga de datos (\textit{Data Leakage})} previo a la partición entrenamiento/prueba \parencite{kaufman2012leakage}. Por ello conservamos únicamente datos reales completos.
+\end{importante}
+
+\section{Duplicación y Adaptación de la Instancia}
+
+Respetando intacto el archivo original en la raíz del proyecto, duplicamos la tabla y generamos \path{productointegrador/datos_negocios_globales_adaptado.csv} siguiendo tres pasos concretos:
+
+\begin{procedimiento}[title={Pasos de Adaptación sobre la Instancia Duplicada}]
+\begin{enumerate}
+    \item \textbf{Conservación exclusiva de atributos numéricos finitos ($\mathbf{X}$):} Eliminamos los $6$ campos no numéricos y las $10$ columnas financieras con mayor número de vacíos (incluyendo \texttt{activos\_totales}), conservando los \textbf{18 indicadores financieros numéricos} con mejor cobertura ($\ge 106/111$ registros).
+    \item \textbf{Limpieza de filas incompletas:} Retiramos únicamente las $11$ empresas (\texttt{ZLAB}, \texttt{ERIC}, \texttt{SFTBY}, \texttt{BCH}, \texttt{ZSHOF}, \texttt{ABBV}, \texttt{VOD}, \texttt{DEO}, \texttt{TLS}, \texttt{OTSKY}, \texttt{XPEV}) que tenían algún dato faltante en esos $18$ atributos, quedando exactamente \textbf{100 registros completos y reales}.
+    \item \textbf{Agrupación de la clase nominal (\texttt{region}) en última columna:} Para asegurar estratificación válida $80/20$ en las $30$ corridas, consolidamos las $10$ subregiones en sus \textbf{3 macro-regiones geoeconómicas naturales}:
+    \begin{itemize}
+        \item \texttt{America} ($n = 44$, $44\%$): EE.UU., Canadá y Latinoamérica.
+        \item \texttt{Europa} ($n = 30$, $30\%$): Europa Continental y Reino Unido / Irlanda.
+        \item \texttt{Asia-Pacifico} ($n = 26$, $26\%$): China / Taiwán, Japón e India.
+    \end{itemize}
+\end{enumerate}
+\end{procedimiento}
+
+La Figura~\ref{fig:clases_instancia} compara la distribución original de clases frente a las tres macro-regiones nominales resultantes en la instancia adaptada.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.98\textwidth]{Images/fig_clases_instancia.png}
+\caption{Comparación de clases entre la instancia original ($10$ subregiones, $n=111$) y la instancia adaptada ($3$ macro-regiones nominales, $n=100$).}
+\label{fig:clases_instancia}
+\end{figure}
+
+\section{Resumen de los 18 Atributos Numéricos Seleccionados}
+
+La Tabla~\ref{tab:atributos_adaptados} lista los $18$ atributos numéricos de entrada y sus valores estadísticos en las $100$ empresas. Como puede observarse, existen diferencias de hasta $16$ órdenes de magnitud entre variables (por ejemplo, \texttt{efectivo\_total} en $10^{12}$ frente a \texttt{rentabilidad\_activos} en $10^{-2}$), lo que explica la necesidad de estandarizar las variables antes de entrenar los clasificadores.
+
+\begin{table}[!ht]
+\centering
+\caption{Resumen estadístico de los 18 atributos numéricos de \texttt{datos\_negocios\_globales\_adaptado.csv} ($n = 100$).}
+\label{tab:atributos_adaptados}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}r Y r r r r@{}}
+\toprule
+\rowcolor{IcdiaDark}
+\color{white}\textbf{\#} &
+\color{white}\textbf{Atributo Numérico} &
+\color{white}\textbf{Media} &
+\color{white}\textbf{Desv. Est.} &
+\color{white}\textbf{Mínimo} &
+\color{white}\textbf{Máximo} \\
+\midrule
+1  & \texttt{capitalizacion\_mercado}    & $4.208\times 10^{11}$ & $9.215\times 10^{11}$ & $1.187\times 10^{9}$  & $5.322\times 10^{12}$ \\
+2  & \texttt{precio\_actual}             & $171.60$              & $282.00$              & $1.23$                & $1803.00$ \\
+3  & \texttt{volumen\_promedio}          & $1.073\times 10^{7}$  & $2.103\times 10^{7}$  & $1.496\times 10^{5}$  & $1.445\times 10^{8}$ \\
+4  & \texttt{valor\_empresa}             & $3.988\times 10^{11}$ & $1.033\times 10^{13}$ & $-5.487\times 10^{13}$ & $3.847\times 10^{13}$ \\
+5  & \texttt{pe\_ratio\_forward}         & $8.009$               & $113.10$              & $-1099.00$            & $154.90$ \\
+6  & \texttt{precio\_valor\_libro}       & $22.92$               & $152.10$              & $0.0010$              & $1523.00$ \\
+7  & \texttt{precio\_ventas\_ttm}        & $3.305$               & $4.020$               & $0.0002$              & $21.00$ \\
+8  & \texttt{peg\_ratio}                 & $2.845$               & $8.913$               & $0.0400$              & $89.29$ \\
+9  & \texttt{ingresos\_totales}          & $1.950\times 10^{12}$ & $8.984\times 10^{12}$ & $3.988\times 10^{9}$  & $7.124\times 10^{13}$ \\
+10 & \texttt{crecimiento\_ingresos}      & $0.1533$              & $0.1704$              & $-0.3150$             & $0.8520$ \\
+11 & \texttt{utilidad\_bruta}            & $6.681\times 10^{11}$ & $2.235\times 10^{12}$ & $1.502\times 10^{9}$  & $1.720\times 10^{13}$ \\
+12 & \texttt{margen\_bruto}              & $0.3668$              & $0.2593$              & $0.0000$              & $0.8940$ \\
+13 & \texttt{margen\_utilidad\_operativo}& $0.2445$              & $0.1605$              & $-0.1305$             & $0.6560$ \\
+14 & \texttt{margen\_utilidad\_neto}     & $0.1720$              & $0.1364$              & $-0.1979$             & $0.6297$ \\
+15 & \texttt{efectivo\_total}            & $6.334\times 10^{12}$ & $2.683\times 10^{13}$ & $2.899\times 10^{8}$  & $1.556\times 10^{14}$ \\
+16 & \texttt{deuda\_total}               & $5.573\times 10^{12}$ & $2.352\times 10^{13}$ & $0.0000$              & $1.806\times 10^{14}$ \\
+17 & \texttt{rentabilidad\_capital}      & $0.2248$              & $0.2718$              & $-0.2068$             & $1.7350$ \\
+18 & \texttt{rentabilidad\_activos}      & $0.0648$              & $0.0698$              & $-0.0198$             & $0.5273$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

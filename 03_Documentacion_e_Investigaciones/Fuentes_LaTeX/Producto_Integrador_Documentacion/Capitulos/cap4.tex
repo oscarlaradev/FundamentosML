@@ -1,0 +1,108 @@
+\chapter[Resultados y Estadística Descriptiva]{Ejecución del Experimento, Resultados y Estadística Descriptiva}
+
+Al correr \path{productointegrador/Main.py} sobre \path{datos_negocios_globales_adaptado.csv}, el programa validó los $100$ registros, $18$ atributos numéricos y $3$ clases nominales, completando las $30$ particiones estratificadas sin advertencias ni errores. En este capítulo se documentan las salidas obtenidas en consola, las tablas completas y las gráficas de exactitud y dispersión.
+
+\section{Salida en Consola de las 30 Ejecuciones y Tablas Generadas}
+
+En la Figura~\ref{fig:captura_1} se muestra la salida inicial de ejecución en la terminal de PyCharm, donde se imprimen las dimensiones verificadas del conjunto de datos, el conteo por clase y la exactitud alcanzada por cada modelo desde la ejecución~$01$ hasta la~$30$.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.96\textwidth]{Images/captura_consola_1_ejecuciones.png}
+\caption{Salida en consola correspondiente a la validación inicial de la instancia y las 30 ejecuciones.}
+\label{fig:captura_1}
+\end{figure}
+
+Seguidamente, la Figura~\ref{fig:captura_2} presenta las tablas impresas por las Secciones~5, 6 y~7 del script: la tabla completa de exactitudes por ejecución, el resumen de estadística descriptiva y la asignación de rangos por fila.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.80\textwidth]{Images/captura_consola_2_tablas.png}
+\caption{Salida en consola con la tabla de resultados, estadística descriptiva y rangos por ejecución.}
+\label{fig:captura_2}
+\end{figure}
+
+\section{Exactitud por Ejecución y Gráfica Comparativa}
+
+La Tabla~\ref{tab:resultados_30} concentra los valores exportados en \path{resultados_algoritmos.csv}. Dado que el conjunto de prueba contiene $20$ empresas en cada partición, cada acierto adicional representa un incremento exacto de $0.0500$ ($5\%$) en exactitud.
+
+\begin{table}[!ht]
+\centering
+\caption{Exactitud (\textit{Accuracy}) obtenida por RNA, RL y KNN en las 30 ejecuciones estratificadas.}
+\label{tab:resultados_30}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}c ccc | c ccc@{}}
+\toprule
+\rowcolor{IcdiaDark}
+\color{white}\textbf{Ejec.} &
+\color{white}\textbf{RNA} &
+\color{white}\textbf{RL} &
+\color{white}\textbf{KNN} &
+\color{white}\textbf{Ejec.} &
+\color{white}\textbf{RNA} &
+\color{white}\textbf{RL} &
+\color{white}\textbf{KNN} \\
+\midrule
+1  & $0.6500$ & $0.7000$ & $0.5000$ & 16 & $0.7000$ & $0.8500$ & $0.7000$ \\
+2  & $0.6000$ & $0.7000$ & $0.5500$ & 17 & $0.8000$ & $0.7500$ & $0.7500$ \\
+3  & $0.6500$ & $0.7000$ & $0.6500$ & 18 & $0.6500$ & $0.6000$ & $0.6500$ \\
+4  & $0.7500$ & $0.8000$ & $0.6000$ & 19 & $0.6500$ & $0.6000$ & $0.5000$ \\
+5  & $0.7000$ & $0.7000$ & $0.4500$ & 20 & $0.8000$ & $0.7500$ & $0.6000$ \\
+6  & $0.7000$ & $0.6500$ & $0.4000$ & 21 & $0.7500$ & $0.6000$ & $0.6000$ \\
+7  & $0.8000$ & $0.7500$ & $0.6000$ & 22 & $0.8000$ & $0.8500$ & $0.7000$ \\
+8  & $\mathbf{0.9000}$ & $\mathbf{0.9000}$ & $0.7000$ & 23 & $0.7500$ & $0.6500$ & $0.4000$ \\
+9  & $0.8000$ & $\mathbf{0.9000}$ & $0.6000$ & 24 & $0.8000$ & $\mathbf{0.9000}$ & $0.7500$ \\
+10 & $0.6000$ & $0.6000$ & $0.4500$ & 25 & $0.7500$ & $0.8000$ & $0.6500$ \\
+11 & $0.8500$ & $0.7000$ & $0.7000$ & 26 & $0.8000$ & $0.6500$ & $0.6000$ \\
+12 & $0.7000$ & $0.7500$ & $0.3500$ & 27 & $0.6500$ & $0.7000$ & $0.5000$ \\
+13 & $0.8000$ & $0.7500$ & $0.6000$ & 28 & $0.8000$ & $0.7500$ & $0.7000$ \\
+14 & $0.6500$ & $0.8000$ & $0.5500$ & 29 & $0.7000$ & $0.6000$ & $0.6500$ \\
+15 & $0.7500$ & $0.8500$ & $0.6000$ & 30 & $0.6500$ & $0.5500$ & $0.4000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:captura_plot_1} muestra la gráfica de exactitud por ejecución generada por el programa: se observa cómo RNA y RL se mantienen consistentemente en la parte superior ($0.60$--$0.90$), mientras KNN queda sistemáticamente por debajo.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.98\textwidth]{Images/captura_main_plot_1_exactitud.png}
+\caption{Gráfica de exactitud por ejecución generada en la Sección 11.1 de \texttt{Main.py}.}
+\label{fig:captura_plot_1}
+\end{figure}
+
+\section{Estadística Descriptiva y Diagrama de Cajas}
+
+La Tabla~\ref{tab:descriptiva} y el diagrama de cajas de la Figura~\ref{fig:captura_plot_2} resumen las cinco medidas descriptivas calculadas sobre las $30$ particiones:
+
+\begin{table}[!ht]
+\centering
+\caption{Estadística descriptiva de la exactitud sobre 30 ejecuciones (\texttt{estadistica\_descriptiva.csv}).}
+\label{tab:descriptiva}
+\small
+\begin{tabularx}{\textwidth}{@{}Y r r r r r@{}}
+\toprule
+\rowcolor{IcdiaDark}
+\color{white}\textbf{Algoritmo} &
+\color{white}\textbf{Media ($\bar{x}$)} &
+\color{white}\textbf{Mediana} &
+\color{white}\textbf{Desv. Est. ($s$)} &
+\color{white}\textbf{Mínimo} &
+\color{white}\textbf{Máximo} \\
+\midrule
+\textbf{RNA (Perceptrón Multicapa)} & $\mathbf{0.7317}$ & $\mathbf{0.7500}$ & $\mathbf{0.0771}$ & $\mathbf{0.6000}$ & $\mathbf{0.9000}$ \\
+\textbf{RL (Regresión Logística)}   & $0.7283$          & $0.7250$          & $0.0997$          & $0.5500$          & $\mathbf{0.9000}$ \\
+\textbf{KNN ($k=5$ Vecinos)}        & $0.5817$          & $0.6000$          & $0.1110$          & $0.3500$          & $0.7500$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.84\textwidth]{Images/captura_main_plot_2_boxplot.png}
+\caption{Diagrama de cajas de la distribución de exactitud generado en la Sección 11.2 de \texttt{Main.py}.}
+\label{fig:captura_plot_2}
+\end{figure}
+
+Observando únicamente la estadística descriptiva, RNA ($73.17\%$) y RL ($72.83\%$) aventajan por cerca de $15\%$ en promedio a KNN ($58.17\%$), además de que RNA posee la menor desviación estándar ($0.0771$), es decir, resultados más estables. Sin embargo, dado que la diferencia promedio entre RNA y RL es apenas de $0.33\%$ y sus cajas se traslapan ampliamente, no podemos afirmar cuál es mejor únicamente viendo promedios; para decidir con fundamento aplicamos el análisis inferencial del Capítulo~5.

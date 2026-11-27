@@ -1,0 +1,523 @@
+\documentclass[oneside,11pt]{book}
+
+%=========================================================================
+% CONFIGURACIÓN DE PÁGINA Y MÁRGENES
+%=========================================================================
+\usepackage[
+    paperwidth=17cm,
+    paperheight=22.5cm,
+    top=2.4cm,
+    bottom=2.4cm,
+    left=2.5cm,
+    right=2.2cm,
+    headheight=26pt,
+    footskip=1.3cm
+]{geometry}
+
+\emergencystretch=3em
+\hbadness=10000
+\vbadness=10000
+
+%=========================================================================
+% TIPOGRAFÍA PREMIUM (Latin Modern + sans-serif Helvetica-like)
+%=========================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\catcode"0161=\active
+\protected\def^^^^0161{\v{s}}
+
+%=========================================================================
+% PALETA DE COLORES INSTITUCIONAL ICDIA-UAT
+%=========================================================================
+\usepackage{xcolor}
+\definecolor{IcdiaDark}{HTML}{003366}
+\definecolor{IcdiaBlue}{HTML}{1A5276}
+\definecolor{IcdiaAccent}{HTML}{2E86C1}
+\definecolor{IcdiaAccentLight}{HTML}{A9CCE3}
+\definecolor{IcdiaLight}{HTML}{EBF5FB}
+\definecolor{IcdiaTeal}{HTML}{0E6655}
+\definecolor{IcdiaTealLight}{HTML}{E8F8F5}
+\definecolor{IcdiaOrange}{HTML}{BA4A00}
+\definecolor{IcdiaOrangeLight}{HTML}{FEF9E7}
+\definecolor{IcdiaRed}{HTML}{922B21}
+\definecolor{IcdiaRedLight}{HTML}{FDEDEC}
+\definecolor{IcdiaGray}{HTML}{566573}
+\definecolor{IcdiaGrayLight}{HTML}{F2F3F4}
+\definecolor{IcdiaRule}{HTML}{B2BEC3}
+\definecolor{ChapterNum}{HTML}{1A5276}
+
+%=========================================================================
+% PAQUETES BÁSICOS Y MATEMÁTICOS
+%=========================================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{lastpage}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{enumerate}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{Img/}{Images/}}
+\usepackage{soul}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage{colortbl}
+\usepackage[many]{tcolorbox}
+\tcbuselibrary{skins,breakable,theorems}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+
+\lstdefinestyle{icdiapython}{
+    language=Python,
+    backgroundcolor=\color{IcdiaGrayLight},
+    commentstyle=\color{IcdiaTeal}\itshape,
+    keywordstyle=\color{IcdiaDark}\bfseries,
+    numberstyle=\tiny\color{IcdiaGray},
+    stringstyle=\color{IcdiaOrange},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=7pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=lines,
+    rulecolor=\color{IcdiaAccent},
+    xleftmargin=1.5em,
+    framexleftmargin=1.5em,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+%=========================================================================
+% TITLESEC — ENCABEZADOS DE CAPÍTULO Y SECCIÓN PREMIUM
+%=========================================================================
+\usepackage{titlesec}
+
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries}
+  {}
+  {0pt}
+  {%
+    \begin{tcolorbox}[
+      enhanced,
+      sharp corners,
+      colback=IcdiaDark,
+      colframe=IcdiaDark,
+      boxrule=0pt,
+      arc=0mm,
+      left=5mm, right=5mm, top=4mm, bottom=4mm,
+      width=\linewidth,
+      fontupper=\color{white}\huge\bfseries\sffamily
+    ]
+    \ifnum\value{chapter}>0
+      {\fontsize{36}{36}\selectfont\color{white!40!IcdiaDark}\thechapter\quad}%
+    \fi
+  }
+  [\end{tcolorbox}\vspace{-4pt}]
+
+\titlespacing*{\chapter}{0pt}{-14pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{IcdiaDark}}
+  {\color{IcdiaAccent}\rule[-3pt]{4pt}{14pt}\;\thesection}
+  {0.6em}
+  {}
+  [\vspace{-4pt}\color{IcdiaRule}\hrule height 0.5pt\vspace{2pt}]
+
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{IcdiaBlue}}
+  {\color{IcdiaAccent}\S\,\thesubsection}
+  {0.5em}
+  {}
+
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\small\bfseries\itshape\color{IcdiaGray}}
+  {\thesubsubsection.}
+  {0.5em}
+  {}
+
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+%=========================================================================
+% TOC — ÍNDICE GENERAL CON TOCLOFT
+%=========================================================================
+\usepackage{tocloft}
+\usepackage[nottoc]{tocbibind}
+
+\renewcommand{\cftchapleader}{\color{IcdiaAccent}\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecleader}{\color{IcdiaRule}\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchapfont}{\bfseries\color{IcdiaDark}}
+\renewcommand{\cftchappagefont}{\bfseries\color{IcdiaDark}}
+\renewcommand{\cftsecfont}{\color{IcdiaBlue}}
+\renewcommand{\cftsecpagefont}{\color{IcdiaBlue}}
+\setlength{\cftbeforechapskip}{8pt}
+\setlength{\cftbeforesecskip}{2pt}
+\addto\captionsspanish{
+    \renewcommand{\listtablename}{Índice de Tablas}
+    \renewcommand{\tablename}{Tabla}
+    \renewcommand{\contentsname}{Contenido}
+    \renewcommand{\listfigurename}{Índice de Figuras}
+}
+\renewcommand{\listalgorithmname}{Índice de Algoritmos}
+
+%=========================================================================
+% CAPTIONS DE FIGURAS Y TABLAS
+%=========================================================================
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{
+    font=small,
+    labelfont={bf,color=IcdiaDark},
+    labelsep=period,
+    skip=5pt,
+    textfont={it}
+}
+\captionsetup[table]{position=top}
+
+%=========================================================================
+% TABLAS AVANZADAS
+%=========================================================================
+\usepackage{ragged2e}
+\usepackage{tabularx,array}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{C}{>{\Centering\arraybackslash}X}
+\newcolumntype{R}{>{\RaggedLeft\arraybackslash}X}
+\renewcommand{\arraystretch}{1.22}
+\renewcommand{\thetable}{\thechapter.\Roman{table}}
+\renewcommand{\lstlistingname}{Listado}
+
+%=========================================================================
+% ALGORITMOS
+%=========================================================================
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicensure}{\textbf{Salida:}}
+\floatname{algorithm}{Algoritmo}
+
+%=========================================================================
+% HIPERVÍNCULOS Y METADATOS
+%=========================================================================
+\usepackage[
+    colorlinks=true,
+    linkcolor=IcdiaDark,
+    citecolor=IcdiaTeal,
+    urlcolor=IcdiaAccent,
+    pdfborder={0 0 0},
+    plainpages=false,
+    pdfpagelabels,
+    pdfauthor={Adrián Razhiel Ibáñez Delgado, Oscar Alfredo Pérez Lara, Luis Fernando Del Ángel García},
+    pdftitle={Producto Integrador: Comparación Estadística de Clasificadores Supervisados sobre Instancia Financiera Global},
+    pdfsubject={Fundamentos de Machine Learning - FI UAT},
+    pdfkeywords={Producto Integrador, RNA, Regresión Logística, KNN, Friedman, Nemenyi, Kendall W, Estandarización, Machine Learning},
+    pdfproducer={LaTeX con hyperref},
+    pdfcreator={tectonic}
+]{hyperref}
+
+%=========================================================================
+% MARCA DE AGUA — Solo en páginas interiores
+%=========================================================================
+\usepackage{background}
+\backgroundsetup{
+  scale=0.7,
+  angle=0,
+  opacity=0.035,
+  contents={%
+    \ifnum\value{page}>1%
+      \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{Images/LogoUAT.png}%
+    \fi%
+  }
+}
+
+%=========================================================================
+% BIBLIOGRAFÍA EN FORMATO APA
+%=========================================================================
+\usepackage{csquotes}
+\usepackage[
+    style=apa,
+    backend=biber,
+    uniquename=init,
+    giveninits=true,
+    doi=false,
+    isbn=false,
+    url=false
+]{biblatex}
+\DeclareLanguageMapping{spanish}{spanish-apa}
+\addbibresource{bib_basica.bib}
+\addbibresource{bib_complementaria.bib}
+
+\usepackage{silence}
+\WarningsOff[biblatex]
+\usepackage{verbatim}
+
+%=========================================================================
+% CAJAS DECORATIVAS PREMIUM (TCOLORBOX)
+%=========================================================================
+\newtcolorbox{definicion}[1][]{
+  enhanced, breakable, arc=3mm, outer arc=3mm,
+  boxrule=0pt, toprule=0pt, bottomrule=0pt, leftrule=5pt, rightrule=0pt,
+  colframe=IcdiaDark, colback=IcdiaLight, coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaDark, colframe=IcdiaDark, arc=1mm, boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={\(\blacktriangleright\)\ Definición},
+  top=3mm, bottom=3mm, left=4mm, right=4mm, before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaDark!20}, #1
+}
+
+\newtcolorbox{ejemplo}[1][]{
+  enhanced, breakable, arc=3mm, boxrule=0pt, leftrule=5pt,
+  colframe=IcdiaTeal, colback=IcdiaTealLight, coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaTeal, colframe=IcdiaTeal, boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={\(\star\)\ Ejemplo de Aplicación},
+  top=3mm, bottom=3mm, left=4mm, right=4mm, before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaTeal!20}, #1
+}
+
+\newtcolorbox{nota}[1][]{
+  enhanced, breakable, arc=3mm, boxrule=0pt, leftrule=5pt,
+  colframe=IcdiaOrange, colback=IcdiaOrangeLight, coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaOrange, colframe=IcdiaOrange, boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={\(\circledcirc\)\ Observación},
+  top=3mm, bottom=3mm, left=4mm, right=4mm, before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaOrange!15}, #1
+}
+
+\newtcolorbox{importante}[1][]{
+  enhanced, breakable, arc=3mm, boxrule=0pt, leftrule=5pt,
+  colframe=IcdiaRed, colback=IcdiaRedLight, coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaRed, colframe=IcdiaRed, boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={\(\bigstar\)\ Punto Clave},
+  top=3mm, bottom=3mm, left=4mm, right=4mm, before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaRed!15}, #1
+}
+
+\newtcolorbox{procedimiento}[1][]{
+  enhanced, breakable, arc=3mm, boxrule=0pt, leftrule=5pt,
+  colframe=IcdiaGray, colback=IcdiaGrayLight, coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaGray, colframe=IcdiaGray, boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={\(\rightarrow\)\ Procedimiento},
+  top=3mm, bottom=3mm, left=4mm, right=4mm, before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaGray!15}, #1
+}
+
+\newtcolorbox{resultado}[1][]{
+  enhanced, arc=2.5mm, boxrule=1.2pt,
+  colframe=IcdiaAccent, colback=IcdiaLight,
+  halign=center, valign=center,
+  top=3mm, bottom=3mm, left=4mm, right=4mm, before skip=6pt, after skip=6pt,
+  drop shadow={IcdiaAccent!25}, #1
+}
+
+%=========================================================================
+% ENCABEZADOS Y PIES (FANCYHDR)
+%=========================================================================
+\usepackage{fancyhdr}
+\fancyhf{}
+\setlength{\headheight}{26pt}
+
+\fancyhead[L]{\small\color{IcdiaGray}\sffamily\slshape\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{IcdiaRule}\sffamily ICDIA\ \raisebox{-0.5pt}{\textbullet}\ FI UAT}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{IcdiaAccent}\leaders\hrule height \headrulewidth\hfill}}
+
+\newcommand{\NumeracionPie}{\textbf{\thepage}}
+\fancyfoot[L]{%
+  \footnotesize\sffamily
+  \textbf{\color{IcdiaDark}Ingeniería en Ciencia de Datos e Inteligencia Artificial}\\[-1pt]
+  {\color{IcdiaGray}\itshape Facultad de Ingeniería Tampico\enspace---\enspace Universidad Autónoma de Tamaulipas}%
+}
+\fancyfoot[R]{\small\sffamily\color{IcdiaDark}\NumeracionPie}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{IcdiaRule}\leaders\hrule height \footrulewidth\hfill}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{%
+    \footnotesize\sffamily
+    \textbf{\color{IcdiaDark}Ingeniería en Ciencia de Datos e Inteligencia Artificial}\\[-1pt]
+    {\color{IcdiaGray}\itshape Facultad de Ingeniería Tampico\enspace---\enspace Universidad Autónoma de Tamaulipas}%
+  }
+  \fancyfoot[R]{\small\sffamily\color{IcdiaDark}\NumeracionPie}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{IcdiaRule}\leaders\hrule height \footrulewidth\hfill}}
+}
+
+\pagestyle{fancy}
+\setcounter{secnumdepth}{3}
+\renewcommand{\thesubsubsection}{\Alph{subsubsection}}
+
+\let\oldchapter\chapter
+\renewcommand{\chapter}{%
+  \cleardoublepage
+  \pagestyle{fancy}%
+  \oldchapter
+}
+
+%=========================================================================
+% INICIO DEL DOCUMENTO
+%=========================================================================
+\begin{document}
+
+%---------------------------------------------------------------------
+% PORTADA OFICIAL PREMIUM
+%---------------------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+
+\noindent
+\begin{tcolorbox}[
+  enhanced, sharp corners,
+  colback=IcdiaDark, colframe=IcdiaDark,
+  arc=0mm, boxrule=0pt,
+  width=\linewidth, left=2mm, right=2mm, top=3mm, bottom=3mm,
+  halign=center,
+  fontupper=\color{white}\sffamily
+]
+  {\large\textsc{Universidad Autónoma de Tamaulipas}}\\[2pt]
+  {\normalsize\textsc{Facultad de Ingeniería Tampico}}\\[2pt]
+  {\normalsize\bfseries Ingeniería en Ciencia de Datos e Inteligencia Artificial}
+\end{tcolorbox}
+
+\vspace*{0.15cm}
+
+\begin{center}
+
+\includegraphics[width=0.76\textwidth]{Img/Logos UAT FI.png}
+
+\vfill
+
+{\color{IcdiaAccent}\rule{\textwidth}{1.5pt}}
+
+\vspace{0.22cm}
+
+\begin{tcolorbox}[
+  enhanced,
+  colback=IcdiaDark,
+  colframe=IcdiaAccent,
+  boxrule=1.5pt,
+  arc=4mm,
+  width=\textwidth,
+  top=4.2mm, bottom=4.2mm, left=4mm, right=4mm,
+  drop fuzzy shadow
+]
+  \centering
+  {\LARGE\bfseries\color{white}\sffamily Producto Integrador: Evaluación y Comparación Estadística de Clasificadores Supervisados}\\[0.22cm]
+  {\small\color{IcdiaAccentLight}\sffamily\bfseries Instancia de Negocios Globales \textbullet{} 30 Ejecuciones \textbullet{} Estandarización sin Fuga de Datos \textbullet{} Friedman, Nemenyi y W de Kendall}
+\end{tcolorbox}
+
+\vspace{0.22cm}
+
+{\color{IcdiaAccent}\rule{\textwidth}{1.5pt}}
+
+\vfill
+
+\begin{tcolorbox}[
+  enhanced,
+  colback=IcdiaGrayLight,
+  colframe=IcdiaRule,
+  boxrule=0.8pt,
+  arc=3mm,
+  width=\textwidth,
+  top=3.2mm, bottom=3.2mm, left=5mm, right=5mm
+]
+  \centering
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} ASIGNATURA}\\[1.5pt]
+  {\normalsize\textbf{Fundamentos de Machine Learning}}\\[0.22cm]
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} CATEDRÁTICO}\\[1.5pt]
+  {\normalsize Dr. Alejandro Humberto García Ruiz}\\[0.22cm]
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} ESTUDIANTES / INTEGRANTES}\\[3pt]
+  {\normalsize\bfseries Adrián Razhiel Ibáñez Delgado}\\[0.12em]
+  {\normalsize\bfseries Oscar Alfredo Pérez Lara}\\[0.12em]
+  {\normalsize\bfseries Luis Fernando Del Ángel García}
+\end{tcolorbox}
+
+\vfill
+
+{\sffamily\small\color{IcdiaGray}%
+  Tampico, Tamaulipas, México \textbullet{} Noviembre 2026%
+}
+
+\end{center}
+
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+%-------------------------------------------------------------------
+% SECCIONES PRELIMINARES
+%-------------------------------------------------------------------
+\frontmatter
+\pagestyle{fancy}
+\renewcommand{\NumeracionPie}{\thepage}
+
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% Resumen
+\chapter*{Resumen}
+\markboth{Resumen}{Resumen}
+
+El presente documento desarrolla la documentación completa del \textbf{Producto Integrador} de la asignatura \emph{Fundamentos de Machine Learning}, cuyo propósito es evaluar y comparar de manera estadística el desempeño de tres algoritmos de clasificación supervisada: \textbf{Red Neuronal Artificial (RNA)}, \textbf{Regresión Logística (RL)} y \textbf{$K$ Vecinos Más Cercanos (KNN)}, aplicados sobre nuestra instancia financiera de negocios globales.
+
+Conservando íntegro el código del script base (\texttt{Main.py}) y modificando exclusivamente la línea donde se indica la ruta del archivo CSV, revisamos primero nuestra instancia original (\texttt{datos\_negocios\_globales\_20260819.csv}, con $111$ empresas y $35$ columnas). Al detectar atributos textuales, columnas contables incompletas y clases con muy pocos registros para estratificar en $80/20$, duplicamos el archivo original y construimos una versión adaptada (\texttt{datos\_negocios\_globales\_adaptado.csv}) con \textbf{100 empresas reales}, \textbf{18 atributos estrictamente numéricos y finitos} y la columna objetivo nominal \texttt{region} organizada en \textbf{3 macro-regiones balanceadas}: \texttt{America} ($44$), \texttt{Europa} ($30$) y \texttt{Asia-Pacifico} ($26$).
+
+El experimento ejecutó $30$ particiones estratificadas independientes ($80\%$ entrenamiento y $20\%$ prueba, semillas $1\dots 30$), estandarizando los atributos mediante puntuación $Z$ calculada únicamente sobre entrenamiento para evitar fuga de datos (\emph{Data Leakage}). Los resultados arrojan una exactitud promedio de $\mathbf{0.7317}$ ($\sigma = 0.0771$, rango promedio $1.5333$) para \textbf{RNA}, $\mathbf{0.7283}$ ($\sigma = 0.0997$, rango promedio $1.6333$) para \textbf{RL} y $\mathbf{0.5817}$ ($\sigma = 0.1110$, rango promedio $2.8333$) para \textbf{KNN}. La prueba de \textbf{Friedman} ($\chi^2_F = 33.9459$, $p < 0.000001 < \alpha = 0.05$) y el coeficiente de concordancia de \textbf{Kendall} ($W = 0.5658$) confirman diferencias significativas, mientras que la prueba \emph{post-hoc} de \textbf{Nemenyi} demuestra que tanto RNA ($p = 0.000001$) como RL ($p = 0.000010$) superan estadísticamente a KNN, siendo estadísticamente equivalentes entre sí ($p = 0.920652$).
+
+\vspace{1.2em}
+\noindent\textbf{Palabras clave:} Producto Integrador, Red Neuronal Artificial, Regresión Logística, KNN, Validación Estratificada, Fuga de Datos, Prueba de Friedman, Nemenyi, W de Kendall, FI UAT.
+
+%-------------------------------------------------------------------
+% CUERPO PRINCIPAL DEL DOCUMENTO
+%-------------------------------------------------------------------
+\mainmatter
+\sloppy
+\pagestyle{fancy}
+\renewcommand{\NumeracionPie}{\thepage\ de \pageref{LastPage}}
+
+\include{Capitulos/cap1}
+\include{Capitulos/cap2}
+\include{Capitulos/cap3}
+\include{Capitulos/cap4}
+\include{Capitulos/cap5}
+\include{Capitulos/cap6}
+
+%-------------------------------------------------------------------
+% BIBLIOGRAFÍA
+%-------------------------------------------------------------------
+\backmatter
+\setcounter{chapter}{0}
+\pagestyle{fancy}
+\markboth{Referencias Bibliográficas}{Referencias Bibliográficas}
+\printbibliography[title={Referencias Bibliográficas}]
+
+\end{document}
