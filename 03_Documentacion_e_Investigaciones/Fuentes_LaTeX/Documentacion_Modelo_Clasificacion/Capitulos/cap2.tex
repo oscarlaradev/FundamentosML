@@ -1,0 +1,36 @@
+\chapter{Desarrollo y Cálculos del Modelo}
+
+\section{Metodología de Clasificación Multiclase}
+El modelo utilizado corresponde a una regresión logística multinomial, que emplea la función \textit{Softmax} para calcular las probabilidades asociadas a cada clase. Para cada instancia de datos, se lleva a cabo el cálculo matemático estructurado en distintas etapas.
+
+\subsection{Cálculo de Variables Auxiliares (Valor Z)}
+Para cada una de las clases $k$ y para cada instancia de datos $\mathbf{x}$, se calcula un valor lineal continuo denotado por $Z_k$. Este valor es el resultado de la combinación lineal de las características de la instancia y los coeficientes o pesos aprendidos por el modelo para dicha clase, más el término independiente o sesgo ($bias$).
+
+\begin{equation}
+    Z_k = \beta_{k,0} + \beta_{k,1}x_1 + \beta_{k,2}x_2 + \dots + \beta_{k,n}x_n
+\end{equation}
+
+Donde $\beta_{k,i}$ son los coeficientes del modelo para la clase $k$ y la característica $x_i$.
+
+\subsection{Cálculo del Exponencial de Z}
+Dado que el objetivo es obtener una distribución de probabilidad que sume 1 a lo largo de todas las posibles clases, se aplica la función exponencial a cada valor $Z_k$ obtenido en el paso previo. Esta operación asegura que todas las salidas sean estrictamente positivas.
+
+\begin{equation}
+    Exp(Z_k) = e^{Z_k}
+\end{equation}
+
+\subsection{Aplicación de la Función Softmax (Probabilidades)}
+La probabilidad final estimada de que una instancia dada pertenezca a la clase $k$ se determina normalizando los valores exponenciales. Esto se logra dividiendo $Exp(Z_k)$ entre la suma de las exponenciales de todas las clases disponibles.
+
+\begin{equation}
+    P(y = k | \mathbf{x}) = \frac{e^{Z_k}}{\sum_{j=1}^{K} e^{Z_j}}
+\end{equation}
+
+Donde $K$ es el número total de clases (en este caso, 4 clases). Este paso se ha documentado detalladamente en la hoja de \textit{Cálculo de Z, EXP(Z) y Probabilidades (Softmax)} del archivo fuente original.
+
+\section{Regla de Decisión}
+La predicción final del modelo para una instancia corresponde a la clase $k$ que presenta la mayor probabilidad según el cálculo de la función Softmax:
+
+\begin{equation}
+    \hat{y} = \arg\max_k P(y = k | \mathbf{x})
+\end{equation}

@@ -1,0 +1,72 @@
+\chapter{Fundamento Teórico y Modelo Matemático de la Regresión Logística}
+\label{Cap:Fundamento_Logistica}
+
+La \textbf{Regresión Logística} es uno de los algoritmos fundamentales en el aprendizaje automático supervisado (\textit{Supervised Machine Learning}) para resolver tareas de \textbf{clasificación binaria} \parencite{Bishop2006,Hastie2009}. A pesar de conservar el término ``regresión'' por razones históricas, su finalidad primordial no consiste en predecir una magnitud numérica continua, sino en estimar la \textbf{probabilidad posterior} de que una observación pertenezca a una clase categórica particular.
+
+\section{De la Combinación Lineal a la Probabilidad: La Función Sigmoide}
+
+En un modelo lineal convencional, la hipótesis produce una respuesta en la recta real no acotada:
+\begin{equation}
+\label{eq:logit_z}
+z = \mathbf{w}^T \mathbf{x} + b = w_1 x_1 + w_2 x_2 + \dots + w_d x_d + b \in (-\infty, +\infty)
+\end{equation}
+donde $\mathbf{w}$ representa el vector de pesos o coeficientes sinápticos y $b$ denota el sesgo o intercepto.
+
+Para restringir esta salida al rango probabilístico válido $[0, 1]$, la regresión logística canaliza la combinación lineal $z$ a través de la \textbf{función logística estándar} o \textbf{sigmoide} ($\sigma$):
+\begin{equation}
+\label{eq:funcion_sigmoide}
+\sigma(z) = \frac{1}{1 + e^{-z}} = \frac{e^z}{1 + e^z}
+\end{equation}
+
+De esta manera, la hipótesis del modelo representa la probabilidad condicional de pertenencia a la clase positiva ($Y = 1$):
+\begin{align}
+\label{eq:probabilidades_clase}
+P(Y = 1 \mid x) &= \hat{p} = \sigma(w x + b) = \frac{1}{1 + e^{-(w x + b)}} \\[0.4em]
+P(Y = 0 \mid x) &= 1 - \hat{p} = 1 - \sigma(w x + b) = \frac{e^{-(w x + b)}}{1 + e^{-(w x + b)}}
+\end{align}
+
+\begin{definicion}[title={$\blacktriangleright$\ Logit y Razón de Momios (Odds Ratio)}]
+Despejando la combinación lineal $z$ en función de la probabilidad $\hat{p}$, se deduce el concepto de \textbf{logit}:
+\begin{equation}
+\label{eq:logit_def}
+\text{logit}(\hat{p}) = \ln\left( \frac{\hat{p}}{1 - \hat{p}} \right) = w x + b
+\end{equation}
+El cociente $\frac{\hat{p}}{1 - \hat{p}}$ se denomina \textit{Odds} (momios). El modelo asume que el logaritmo natural de los momios varía linealmente con respecto al regresor $x$.
+\end{definicion}
+
+\section{Frontera de Decisión (Decision Boundary)}
+
+La regla de decisión estándar de Bayes asigna la etiqueta predicha $\hat{y}$ según el umbral de probabilidad $0.5$:
+\begin{equation}
+\label{eq:regla_decision}
+\hat{y} = 
+\begin{cases}
+1, & \text{si } P(Y = 1 \mid x) \ge 0.5 \\
+0, & \text{si } P(Y = 1 \mid x) < 0.5
+\end{cases}
+\end{equation}
+
+Dado que $\sigma(z) = 0.5$ ocurre exactamente cuando $z = 0$:
+\begin{equation}
+w x^* + b = 0 \implies x^* = -\frac{b}{w}
+\end{equation}
+El punto $x^*$ constituye la \textbf{frontera de decisión} unidimensional que separa el espacio de características en dos regiones discriminantes.
+
+\section{Optimización por Máxima Verosimilitud y Función Log-Loss}
+
+A diferencia de la regresión lineal, cuyos parámetros se determinan mediante una fórmula cerrada analítica, los parámetros de la regresión logística se estiman mediante el método de \textbf{Máxima Verosimilitud} (\textit{Maximum Likelihood Estimation}, MLE). 
+
+Bajo la suposición de ensayos independientes de Bernoulli, la función de pérdida a minimizar corresponde a la \textbf{Entropía Cruzada Binaria} (\textit{Binary Cross-Entropy} o \textit{Log-Loss}):
+\begin{equation}
+\label{eq:log_loss}
+\mathcal{L}(w, b) = -\frac{1}{N} \sum_{i=1}^{N} \Big[ y_i \ln(\hat{p}_i) + (1 - y_i) \ln(1 - \hat{p}_i) \Big]
+\end{equation}
+
+\subsection{Regularización \texorpdfstring{$L_2$}{L2} en Scikit-Learn}
+
+La librería \textsf{scikit-learn} incorpora por defecto una penalización de norma $\ell_2$ (\textit{Ridge Regularization}) sobre la función objetivo \parencite{Pedregosa2011}:
+\begin{equation}
+\label{eq:log_loss_regularizada}
+\mathcal{J}(w, b) = \mathcal{L}(w, b) + \frac{1}{2C} \, w^2
+\end{equation}
+donde $C > 0$ es el inverso de la fuerza de regularización (por defecto $C = 1.0$). Esta penalización restringe el crecimiento excesivo de los pesos en datos linealmente separables, garantizando la convergencia numérica del optimizador (típicamente \textsf{lbfgs}).

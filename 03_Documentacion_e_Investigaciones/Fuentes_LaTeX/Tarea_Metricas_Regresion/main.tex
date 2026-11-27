@@ -1,0 +1,472 @@
+\documentclass[oneside,11pt]{book}
+
+%=========================================================================
+% CONFIGURACIÓN DE PÁGINA Y MÁRGENES
+%=========================================================================
+\usepackage[
+    paperwidth=17cm,
+    paperheight=22.5cm,
+    top=2.4cm,
+    bottom=2.4cm,
+    left=2.5cm,
+    right=2.2cm,
+    headheight=26pt,
+    footskip=1.3cm
+]{geometry}
+
+\emergencystretch=3em
+\hbadness=10000
+\vbadness=10000
+
+%=========================================================================
+% TIPOGRAFÍA PREMIUM
+%=========================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+%=========================================================================
+% PALETA DE COLORES INSTITUCIONAL ICDIA-UAT
+%=========================================================================
+\usepackage{xcolor}
+\definecolor{IcdiaDark}{HTML}{003366}
+\definecolor{IcdiaBlue}{HTML}{1A5276}
+\definecolor{IcdiaAccent}{HTML}{2E86C1}
+\definecolor{IcdiaAccentLight}{HTML}{A9CCE3}
+\definecolor{IcdiaLight}{HTML}{EBF5FB}
+\definecolor{IcdiaTeal}{HTML}{0E6655}
+\definecolor{IcdiaTealLight}{HTML}{E8F8F5}
+\definecolor{IcdiaOrange}{HTML}{BA4A00}
+\definecolor{IcdiaOrangeLight}{HTML}{FEF9E7}
+\definecolor{IcdiaRed}{HTML}{922B21}
+\definecolor{IcdiaRedLight}{HTML}{FDEDEC}
+\definecolor{IcdiaGray}{HTML}{566573}
+\definecolor{IcdiaGrayLight}{HTML}{F2F3F4}
+\definecolor{IcdiaRule}{HTML}{B2BEC3}
+
+%=========================================================================
+% PAQUETES BÁSICOS Y MATEMÁTICOS
+%=========================================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{lastpage}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{enumerate}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{Img/}{Images/}}
+\usepackage{soul}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage{colortbl}
+\usepackage[many]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+%=========================================================================
+% TITLESEC — ENCABEZADOS DE CAPÍTULO Y SECCIÓN PREMIUM
+%=========================================================================
+\usepackage{titlesec}
+
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries}
+  {}
+  {0pt}
+  {%
+    \begin{tcolorbox}[
+      enhanced, sharp corners,
+      colback=IcdiaDark, colframe=IcdiaDark,
+      boxrule=0pt, arc=0mm,
+      left=5mm, right=5mm, top=4mm, bottom=4mm,
+      width=\linewidth,
+      fontupper=\color{white}\huge\bfseries\sffamily
+    ]
+    \ifnum\value{chapter}>0
+      {\fontsize{36}{36}\selectfont\color{white!40!IcdiaDark}\thechapter\quad}%
+    \fi
+  }
+  [\end{tcolorbox}\vspace{-4pt}]
+
+\titlespacing*{\chapter}{0pt}{-14pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{IcdiaDark}}
+  {\color{IcdiaAccent}\rule[-3pt]{4pt}{14pt}\;\thesection}
+  {0.6em}{}
+  [\vspace{-4pt}\color{IcdiaRule}\hrule height 0.5pt\vspace{2pt}]
+
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{IcdiaBlue}}
+  {\color{IcdiaAccent}\S\,\thesubsection}
+  {0.5em}{}
+
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\small\bfseries\itshape\color{IcdiaGray}}
+  {\thesubsubsection.}
+  {0.5em}{}
+
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+\renewcommand{\thetable}{\Roman{table}}
+
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{
+    font=small,
+    labelfont={bf,color=IcdiaDark},
+    labelsep=period,
+    skip=5pt,
+    textfont={it}
+}
+\captionsetup[table]{position=top}
+
+\usepackage{tocloft}
+\usepackage[nottoc]{tocbibind}
+\renewcommand{\cftchapleader}{\color{IcdiaAccent}\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecleader}{\color{IcdiaRule}\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchapfont}{\bfseries\color{IcdiaDark}}
+\renewcommand{\cftchappagefont}{\bfseries\color{IcdiaDark}}
+\renewcommand{\cftsecfont}{\color{IcdiaBlue}}
+\renewcommand{\cftsecpagefont}{\color{IcdiaBlue}}
+\setlength{\cftbeforechapskip}{8pt}
+\setlength{\cftbeforesecskip}{2pt}
+\addto\captionsspanish{
+    \renewcommand{\listtablename}{Índice de Tablas}
+    \renewcommand{\tablename}{Tabla}
+    \renewcommand{\contentsname}{Contenido}
+    \renewcommand{\listfigurename}{Índice de Figuras}
+}
+
+\usepackage{verbatim}
+
+%=========================================================================
+% TABLAS AVANZADAS
+%=========================================================================
+\usepackage{ragged2e}
+\usepackage{tabularx,array}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{C}{>{\Centering\arraybackslash}X}
+\newcolumntype{R}{>{\RaggedLeft\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+
+%=========================================================================
+% CAJAS DECORATIVAS PREMIUM (TCOLORBOX)
+%=========================================================================
+\newtcolorbox{definicion}[1][]{
+  enhanced, breakable, arc=3mm,
+  boxrule=0pt, leftrule=5pt,
+  colframe=IcdiaDark, colback=IcdiaLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaDark, colframe=IcdiaDark,
+    boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={$\blacktriangleright$\ Fundamento Teórico},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaDark!20},
+  #1
+}
+
+\newtcolorbox{ejemplo}[1][]{
+  enhanced, breakable, arc=3mm,
+  boxrule=0pt, leftrule=5pt,
+  colframe=IcdiaTeal, colback=IcdiaTealLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaTeal, colframe=IcdiaTeal,
+    boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={$\star$\ Procedimiento de Resolución},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaTeal!15},
+  #1
+}
+
+\newtcolorbox{observacion}[1][]{
+  enhanced, breakable, arc=3mm,
+  boxrule=0pt, leftrule=5pt,
+  colframe=IcdiaOrange, colback=IcdiaOrangeLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaOrange, colframe=IcdiaOrange,
+    boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={$\circledcirc$\ Análisis Conceptual},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaOrange!15},
+  #1
+}
+
+\newtcolorbox{importante}[1][]{
+  enhanced, breakable, arc=3mm,
+  boxrule=0pt, leftrule=5pt,
+  colframe=IcdiaRed, colback=IcdiaRedLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={enhanced, sharp corners, colback=IcdiaRed, colframe=IcdiaRed,
+    boxrule=0pt, left=3pt, right=3pt, top=2pt, bottom=2pt},
+  fonttitle=\bfseries\sffamily\small,
+  title={$\bigstar$\ Interpretación y Resultado Final},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaRed!15},
+  #1
+}
+
+%=========================================================================
+% HIPERVÍNCULOS Y METADATOS
+%=========================================================================
+\usepackage[
+    colorlinks=true,
+    linkcolor=IcdiaDark,
+    citecolor=IcdiaTeal,
+    urlcolor=IcdiaAccent,
+    pdfborder={0 0 0},
+    plainpages=false,
+    pdfpagelabels,
+    pdfauthor={Oscar Alfredo Pérez Lara},
+    pdftitle={Métricas de Evaluación en Modelos de Regresión - ICDIA FI UAT},
+    pdfsubject={Ciencia de Datos e Inteligencia Artificial},
+    pdfkeywords={MAE, MSE, RMSE, MAPE, Regresión, Ciencia de Datos, Negocios},
+    pdfproducer={LaTeX con hyperref},
+    pdfcreator={tectonic}
+]{hyperref}
+
+%=========================================================================
+% MARCA DE AGUA — Solo en páginas interiores
+%=========================================================================
+\usepackage{background}
+\backgroundsetup{
+  scale=0.7,
+  angle=0,
+  opacity=0.035,
+  contents={%
+    \ifnum\value{page}>1%
+      \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{Images/LogoUAT.png}%
+    \fi%
+  }
+}
+
+%=========================================================================
+% BIBLIOGRAFÍA EN FORMATO APA
+%=========================================================================
+\usepackage{csquotes}
+\usepackage[
+    style=apa,
+    backend=biber,
+    uniquename=init,
+    giveninits=true,
+    doi=false,
+    isbn=false,
+    url=false
+]{biblatex}
+\DeclareLanguageMapping{spanish}{spanish-apa}
+\addbibresource{bib_basica.bib}
+\addbibresource{bib_complementaria.bib}
+
+\usepackage{silence}
+\WarningsOff[biblatex]
+
+%=========================================================================
+% ENCABEZADOS Y PIES (FANCYHDR) PREMIUM
+%=========================================================================
+\usepackage{fancyhdr}
+\fancyhf{}
+\setlength{\headheight}{26pt}
+
+\fancyhead[L]{%
+  \small\color{IcdiaGray}\sffamily\slshape\nouppercase{\leftmark}%
+}
+\fancyhead[R]{%
+  \small\color{IcdiaRule}\sffamily ICDIA\ \raisebox{-0.5pt}{\textbullet}\ FI UAT%
+}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{%
+  \hbox to\headwidth{%
+    \color{IcdiaAccent}\leaders\hrule height \headrulewidth\hfill%
+  }%
+}
+
+\newcommand{\NumeracionPie}{\textbf{\thepage}}
+\fancyfoot[L]{%
+  \footnotesize\sffamily
+  \textbf{\color{IcdiaDark}Ingeniería en Ciencia de Datos e Inteligencia Artificial}\\[-1pt]
+  {\color{IcdiaGray}\itshape Facultad de Ingeniería Tampico\enspace---\enspace Universidad Autónoma de Tamaulipas}%
+}
+\fancyfoot[R]{\small\sffamily\color{IcdiaDark}\NumeracionPie}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{%
+  \hbox to\headwidth{%
+    \color{IcdiaRule}\leaders\hrule height \footrulewidth\hfill%
+  }%
+}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{%
+    \footnotesize\sffamily
+    \textbf{\color{IcdiaDark}Ingeniería en Ciencia de Datos e Inteligencia Artificial}\\[-1pt]
+    {\color{IcdiaGray}\itshape Facultad de Ingeniería Tampico\enspace---\enspace Universidad Autónoma de Tamaulipas}%
+  }
+  \fancyfoot[R]{\small\sffamily\color{IcdiaDark}\NumeracionPie}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{%
+    \hbox to\headwidth{\color{IcdiaRule}\leaders\hrule height \footrulewidth\hfill}%
+  }
+}
+
+\pagestyle{fancy}
+\setcounter{secnumdepth}{3}
+\renewcommand{\thesubsubsection}{\Alph{subsubsection}}
+
+\let\oldchapter\chapter
+\renewcommand{\chapter}{%
+  \cleardoublepage
+  \pagestyle{fancy}%
+  \oldchapter
+}
+
+%=========================================================================
+% INICIO DEL DOCUMENTO
+%=========================================================================
+\begin{document}
+
+%---------------------------------------------------------------------
+% PORTADA OFICIAL PREMIUM
+%---------------------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+
+\noindent
+\begin{tcolorbox}[
+  enhanced, sharp corners,
+  colback=IcdiaDark, colframe=IcdiaDark,
+  arc=0mm, boxrule=0pt,
+  width=\linewidth, left=2mm, right=2mm, top=3mm, bottom=3mm,
+  halign=center, fontupper=\color{white}\sffamily
+]
+  {\large\textsc{Universidad Autónoma de Tamaulipas}}\\[2pt]
+  {\normalsize\textsc{Facultad de Ingeniería Tampico}}\\[2pt]
+  {\normalsize\bfseries Ingeniería en Ciencia de Datos e Inteligencia Artificial}
+\end{tcolorbox}
+
+\vspace*{0.5cm}
+
+\begin{center}
+
+\includegraphics[width=0.88\textwidth]{Img/Logos UAT FI.png}
+
+\vfill
+
+{\color{IcdiaAccent}\rule{\textwidth}{1.5pt}}
+
+\vspace{0.4cm}
+
+\begin{tcolorbox}[
+  enhanced,
+  colback=IcdiaDark, colframe=IcdiaAccent,
+  boxrule=1.5pt, arc=4mm,
+  width=\textwidth,
+  top=6mm, bottom=6mm, left=4mm, right=4mm,
+  drop fuzzy shadow
+]
+  \centering
+  {\LARGE\bfseries\color{white}\sffamily Métricas Fundamentales de Regresión}\\[0.3cm]
+  {\normalsize\color{IcdiaAccentLight}\sffamily\bfseries MAE, MSE, RMSE y MAPE en la Valuación y Analítica Bursátil}
+\end{tcolorbox}
+
+\vspace{0.4cm}
+
+{\color{IcdiaAccent}\rule{\textwidth}{1.5pt}}
+
+\vfill
+
+\begin{tcolorbox}[
+  enhanced,
+  colback=IcdiaGrayLight, colframe=IcdiaRule,
+  boxrule=0.8pt, arc=3mm,
+  width=\textwidth,
+  top=4mm, bottom=4mm, left=5mm, right=5mm
+]
+  \centering
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} ASIGNATURA}\\[2pt]
+  {\normalsize\textbf{Fundamentos de Machine Learning}}\\[0.3cm]
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} CATEDRÁTICO}\\[2pt]
+  {\normalsize Dr. Alejandro Humberto García Ruiz}\\[0.3cm]
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} ESTUDIANTES / INTEGRANTES}\\[4pt]
+  {\normalsize\bfseries Adrián Razhiel Ibáñez Delgado}\\[0.18em]
+  {\normalsize\bfseries Oscar Alfredo Pérez Lara}\\[0.18em]
+  {\normalsize\bfseries Luis Fernando Del Ángel García}
+\end{tcolorbox}
+
+\vfill
+
+{\sffamily\small\color{IcdiaGray}%
+  Tampico, Tamaulipas, México \textbullet{} Septiembre 2026%
+}
+
+\end{center}
+
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+%-------------------------------------------------------------------
+% SECCIONES PRELIMINARES
+%-------------------------------------------------------------------
+\frontmatter
+\pagestyle{fancy}
+\renewcommand{\NumeracionPie}{\thepage}
+
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+
+% Resumen
+\chapter*{Resumen}
+
+El modelado predictivo mediante algoritmos de Aprendizaje Automático y Ciencia de Datos exige esquemas de evaluación rigurosos para cuantificar la discrepancia entre las estimaciones del modelo ($\hat{y}$) y las observaciones empíricas reales ($y$). En problemas de regresión sobre dominios corporativos y bursátiles, la selección incorrecta de la función de evaluación puede derivar en decisiones de inversión erróneas o en una subestimación crítica del riesgo financiero.
+
+El presente documento expone una investigación exhaustiva de las cuatro métricas cardinales de regresión solicitadas: el Error Absoluto Medio (\textbf{MAE}), el Error Cuadrático Medio (\textbf{MSE}), la Raíz del Error Cuadrático Medio (\textbf{RMSE}) y el Error Porcentual Absoluto Medio (\textbf{MAPE}). Para cada métrica se establece su fundamentación teórica, sus condiciones óptimas de aplicación, sus limitaciones matemáticas y sus formulaciones analíticas.
+
+Asimismo, se articulan ejemplos numéricos paso a paso aplicados directamente a la problemática de negocio y valuación de activos corporativos, utilizando la instancia de datos provista \path{datos_negocios_globales_20260819.csv}. Se contrastan las valoraciones de corporaciones multinacionales (incluyendo Tesla, Cisco Systems, LVMH, BP, Chevron, América Móvil, entre otras), demostrando empíricamente cómo el comportamiento de penalización de cada métrica altera la interpretación del analista de datos. Finalmente, se sintetiza una matriz de decisión orientada a la selección estratégica de funciones de pérdida y métricas de desempeño en proyectos de Inteligencia Artificial.
+
+\vspace{1.5em}
+\vfill
+\hfill
+\textbf{Palabras clave:} Regresión, Métricas de Rendimiento, MAE, MSE, RMSE, MAPE, Inteligencia Artificial, Analítica de Negocios, Optimización.
+
+%-------------------------------------------------------------------
+% CUERPO PRINCIPAL DEL DOCUMENTO
+%-------------------------------------------------------------------
+\mainmatter
+\pagestyle{fancy}
+\renewcommand{\NumeracionPie}{\thepage\ de \pageref{LastPage}}
+
+\include{Capitulos/cap1}
+\include{Capitulos/cap2}
+\include{Capitulos/cap3}
+\include{Capitulos/cap4}
+\include{Capitulos/cap5}
+
+%-------------------------------------------------------------------
+% BIBLIOGRAFÍA
+%-------------------------------------------------------------------
+\backmatter
+\pagestyle{fancy}
+\printbibliography[title={Referencias Bibliográficas}]
+
+\end{document}

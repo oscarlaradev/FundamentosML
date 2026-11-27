@@ -1,0 +1,209 @@
+\chapter{Taxonomía Completa y Formulación Matemática de las Métricas Binarias}
+\label{Cap:Taxonomia_Metricas}
+
+A partir de los cuatro cuadrantes fundamentales ($TP, TN, FP, FN$) y sus sumas marginales, la literatura científica en estadística y ciencia de datos ha derivado un catálogo exhaustivo de métricas \parencite{Sokolova2009, Powers2011}. En este capítulo se clasifican sistemáticamente en cinco familias conceptuales, deduciendo su soporte algebraico, su comportamiento probabilístico y su rango de validez.
+
+\section{Familia 1: Métricas Globales de Exactitud y Error}
+
+Estas medidas evalúan el rendimiento global del sistema sobre la totalidad de la muestra, asignando el mismo peso a cada instancia evaluada.
+
+\subsection{Exactitud / Eficiencia (\textit{Accuracy})}
+Proporción de instancias correctamente clasificadas (tanto positivas como negativas) respecto al tamaño total del conjunto:
+\begin{equation}
+\label{eq:accuracy}
+\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN} = \frac{TP + TN}{\text{Total}} \in [0, 1]
+\end{equation}
+
+\subsection{Tasa de Error (\textit{Error Rate} / \textit{Misclassification Rate})}
+Medida complementaria a la exactitud que cuantifica la proporción de desaciertos cometidos:
+\begin{equation}
+\text{Error Rate} = 1 - \text{Accuracy} = \frac{FP + FN}{\text{Total}} \in [0, 1]
+\end{equation}
+
+\subsection{Exactitud Balanceada (\textit{Balanced Accuracy})}
+Para neutralizar el sesgo inducido por el desbalance poblacional, la exactitud balanceada calcula el promedio aritmético de las tasas de acierto específicas de cada clase individual:
+\begin{equation}
+\label{eq:balanced_acc}
+\text{Balanced Accuracy} = \frac{1}{2} \left( \frac{TP}{P} + \frac{TN}{N} \right) = \frac{\text{TPR} + \text{TNR}}{2} \in [0, 1]
+\end{equation}
+
+\begin{observacion}[title=Inmunidad al Desbalance de la Exactitud Balanceada]
+En el ejemplo de la enfermedad rara presentado en el Capítulo \ref{Cap:Fundamentos_Anatomia} ($9,900$ sanos y $100$ enfermos), el clasificador trivial que predice a todos sanos obtiene $\text{TPR} = 0/100 = 0$ y $\text{TNR} = 9900/9900 = 1$. Su exactitud balanceada es:
+\begin{equation}
+\text{Balanced Accuracy} = \frac{0 + 1}{2} = 50.0\%
+\end{equation}
+revelando de inmediato que el modelo no posee capacidad discriminativa superior al azar, a diferencia de la exactitud ordinaria ($99.0\%$).
+\end{observacion}
+
+\section{Familia 2: Tasas Condicionales Basadas en la Condición Real}
+
+Estas razones se calculan sobre las filas de la matriz de confusión (margen horizontal), condicionando el análisis a que la verdadera condición del sujeto es conocida a priori.
+
+\subsection{Sensibilidad, Exhaustividad o Tasa de Verdaderos Positivos (\textit{Recall} / TPR)}
+Probabilidad de que una instancia positiva sea identificada correctamente:
+\begin{equation}
+\label{eq:recall}
+\text{TPR} = \text{Sensibilidad} = \text{Recall} = \frac{TP}{P} = \frac{TP}{TP + FN} = P(\hat{Y} = 1 \mid Y = 1)
+\end{equation}
+
+\subsection{Especificidad o Tasa de Verdaderos Negativos (\textit{Specificity} / TNR)}
+Probabilidad de que una instancia negativa sea clasificada correctamente:
+\begin{equation}
+\label{eq:specificity}
+\text{TNR} = \text{Especificidad} = \frac{TN}{N} = \frac{TN}{FP + TN} = P(\hat{Y} = 0 \mid Y = 0)
+\end{equation}
+
+\subsection{Tasa de Falsos Positivos o Alarma (\textit{Fall-out} / FPR)}
+Proporción de sujetos negativos clasificados erróneamente como positivos (Error Tipo I):
+\begin{equation}
+\text{FPR} = \frac{FP}{N} = \frac{FP}{FP + TN} = 1 - \text{TNR} = P(\hat{Y} = 1 \mid Y = 0)
+\end{equation}
+
+\subsection{Tasa de Falsos Negativos u Omisión (\textit{Miss Rate} / FNR)}
+Proporción de sujetos positivos no detectados por el sistema (Error Tipo II):
+\begin{equation}
+\text{FNR} = \frac{FN}{P} = \frac{FN}{TP + FN} = 1 - \text{TPR} = P(\hat{Y} = 0 \mid Y = 1)
+\end{equation}
+
+\section{Familia 3: Valores Predictivos Basados en la Predicción del Modelo}
+
+Estas métricas se calculan sobre las columnas de la matriz de confusión (margen vertical). Condicionan el análisis sobre la alerta emitida por el algoritmo, resultando de capital importancia para la toma de decisiones operativas.
+
+\subsection{Precisión o Valor Predictivo Positivo (\textit{Precision} / PPV)}
+Probabilidad de que una instancia clasificada como positiva sea verdaderamente positiva:
+\begin{equation}
+\label{eq:precision}
+\text{PPV} = \text{Precisión} = \frac{TP}{P^*} = \frac{TP}{TP + FP} = P(Y = 1 \mid \hat{Y} = 1)
+\end{equation}
+
+\subsection{Valor Predictivo Negativo (\textit{Negative Predictive Value} / NPV)}
+Probabilidad de que una predicción negativa sea acertada:
+\begin{equation}
+\text{NPV} = \frac{TN}{N^*} = \frac{TN}{TN + FN} = P(Y = 0 \mid \hat{Y} = 0)
+\end{equation}
+
+\subsection{Tasa de Falsos Descubrimientos (\textit{False Discovery Rate} / FDR)}
+Proporción de alarmas emitidas por el modelo que resultan ser falsas:
+\begin{equation}
+\text{FDR} = \frac{FP}{TP + FP} = 1 - \text{PPV}
+\end{equation}
+
+\subsection{Tasa de Falsas Omisiones (\textit{False Omission Rate} / FOR)}
+Proporción de descartes negativos que resultan ser realmente positivos:
+\begin{equation}
+\text{FOR} = \frac{FN}{TN + FN} = 1 - \text{NPV}
+\end{equation}
+
+\begin{importante}[title=Dependencia Bayesiana de los Valores Predictivos]
+A diferencia de la Sensibilidad y la Especificidad (que son propiedades intrínsecas del clasificador independientes de la composición poblacional), la Precisión (\textit{PPV}) depende directamente de la prevalencia $\pi = P(Y=1)$ según el Teorema de Bayes:
+\begin{equation}
+\text{PPV} = \frac{\text{TPR} \cdot \pi}{\text{TPR} \cdot \pi + \text{FPR} \cdot (1 - \pi)}
+\end{equation}
+Cuando la prevalencia es ínfima ($\pi \to 0$), la precisión colapsa a valores muy bajos aun si la sensibilidad y especificidad son elevadas.
+\end{importante}
+
+\section{Familia 4: Medidas Armónicas y de Compromiso (\textit{Trade-Off})}
+
+En muchas aplicaciones de ingeniería se requiere sintetizar en un escalar la tensión intrínseca entre no omitir casos relevantes (\textit{Recall}) y no emitir falsas alarmas (\textit{Precision}).
+
+\subsection{Métrica \texorpdfstring{$F_1$}{F1}-Score}
+El $F_1$-Score es la media armónica estricta entre la precisión y la exhaustividad:
+\begin{equation}
+\label{eq:f1_score}
+F_1 = 2 \cdot \frac{\text{Precisión} \cdot \text{Recall}}{\text{Precisión} + \text{Recall}} = \frac{2 TP}{2 TP + FP + FN} \in [0, 1]
+\end{equation}
+
+\begin{definicion}[title=Justificación de la Media Armónica frente a la Aritmética]
+La media aritmética simple permite compensar desempeños desastrosos: si un modelo tiene $\text{Precision} = 1.0$ pero $\text{Recall} = 0.0$, la media aritmética otorgaría $0.50$ (aprobatorio). En contraste, la media armónica castiga asintóticamente los desbalances extremos: si cualquiera de los dos términos se anula, $F_1 \to 0$.
+\end{definicion}
+
+\subsection{Familia Generalizada \texorpdfstring{$F_\beta$}{F-beta}-Score}
+Para ponderar explícitamente la importancia relativa entre precisión y sensibilidad según las prioridades del negocio, se introduce el parámetro de ponderación $\beta > 0$:
+\begin{equation}
+\label{eq:fbeta}
+F_\beta = (1 + \beta^2) \cdot \frac{\text{Precisión} \cdot \text{Recall}}{(\beta^2 \cdot \text{Precisión}) + \text{Recall}} = \frac{(1 + \beta^2) TP}{(1 + \beta^2) TP + \beta^2 FN + FP}
+\end{equation}
+\begin{itemize}
+    \item \textbf{$F_2$-Score ($\beta = 2$)}: Otorga al \textit{Recall} el doble de peso que a la precisión. Ideal en detección médica o fallas estructurales donde omitir un caso positivo ($FN$) acarrea consecuencias catastróficas.
+    \item \textbf{$F_{0.5}$-Score ($\beta = 0.5$)}: Otorga a la \textit{Precisión} el doble de peso que al recall. Esencial en motores de recomendación o filtrado antispam donde un falso positivo irrita al usuario.
+\end{itemize}
+
+\section{Familia 5: Métricas de Correlación y Diagnósticas Avanzadas}
+
+\subsection{Coeficiente de Correlación de Matthews (\textit{MCC})}
+El Coeficiente de Correlación de Matthews \parencite{Powers2011, Chicco2020} es equivalente al coeficiente de correlación $\phi$ de Pearson entre las variables binarias real y predicha. Es la única métrica binaria que incorpora simétricamente los cuatro cuadrantes:
+\begin{equation}
+\label{eq:mcc}
+\text{MCC} = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP + FP)(TP + FN)(TN + FP)(TN + FN)}} \in [-1, +1]
+\end{equation}
+Un valor $\text{MCC} = +1$ representa una predicción perfecta; $\text{MCC} = 0$ equivale a un clasificador aleatorio no correlacionado; y $\text{MCC} = -1$ denota un desacuerdo total y sistemático.
+
+\subsection{Kappa de Cohen (\texorpdfstring{$\kappa$}{kappa})}
+Cuantifica la concordancia entre las etiquetas reales y predichas, descontando la probabilidad de concordancia esperada puramente por azar ($p_e$):
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1 - p_e}
+\end{equation}
+donde $p_o = \text{Accuracy} = \frac{TP+TN}{\text{Total}}$ y $p_e = \frac{P \cdot P^* + N \cdot N^*}{\text{Total}^2}$.
+
+\subsection{Estadístico \texorpdfstring{$J$}{J} de Youden (\textit{Informedness})}
+Mide la probabilidad de que el modelo tome una decisión informada versus un acierto casual:
+\begin{equation}
+J = \text{TPR} + \text{TNR} - 1 = \text{Sensibilidad} + \text{Especificidad} - 1
+\end{equation}
+
+
+\subsection{Marcabilidad (\textit{Markedness} / MK)}
+El análogo de Youden sobre los valores predictivos:
+\begin{equation}
+\text{MK} = \text{PPV} + \text{NPV} - 1 \in [-1, 1]
+\end{equation}
+
+\subsection{Razones de Verosimilitud y \textit{Diagnostic Odds Ratio} (DOR)}
+Ampliamente utilizadas en bioestadística y auditoría de riesgos:
+\begin{equation}
+LR^+ = \frac{\text{TPR}}{\text{FPR}} = \frac{\text{Sensibilidad}}{1 - \text{Especificidad}}, \qquad LR^- = \frac{\text{FNR}}{\text{TNR}} = \frac{1 - \text{Sensibilidad}}{\text{Especificidad}}
+\end{equation}
+\begin{equation}
+\text{DOR} = \frac{LR^+}{LR^-} = \frac{TP \cdot TN}{FP \cdot FN}
+\end{equation}
+El DOR expresa la razón de momios de que un caso positivo obtenga una prueba positiva en comparación con un caso negativo.
+
+\section{Cuadro Sinóptico de la Taxonomía Completa}
+
+En la Tabla \ref{tab:sinopsis_metricas} se sintetizan las veinte métricas analizadas con sus expresiones operacionales y rangos analíticos.
+
+\begin{table}[htbp]
+\centering
+
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\caption{Consolidado taxonómico de métricas derivadas de la matriz de confusión binaria.}
+\label{tab:sinopsis_metricas}
+\begin{tabularx}{\linewidth}{lllX}
+\toprule
+\textbf{Métrica} & \textbf{Símbolo} & \textbf{Fórmula Operacional} & \textbf{Rango e Interpretación} \\
+\midrule
+Exactitud & Acc & $(TP + TN) / \text{Total}$ & $[0, 1]$. Proporción de aciertos globales. \\
+Tasa de Error & Err & $(FP + FN) / \text{Total}$ & $[0, 1]$. Complemento del Accuracy ($1 - \text{Acc}$). \\
+Exactitud Balanceada & bAcc & $(\text{TPR} + \text{TNR}) / 2$ & $[0, 1]$. Promedio de recuperación por clase. \\
+Sensibilidad / Recall & TPR & $TP / (TP + FN)$ & $[0, 1]$. Tasa de verdaderos positivos. \\
+Especificidad & TNR & $TN / (FP + TN)$ & $[0, 1]$. Tasa de verdaderos negativos. \\
+Tasa Falsos Positivos & FPR & $FP / (FP + TN)$ & $[0, 1]$. $1 - \text{Especificidad}$ (Fall-out). \\
+Tasa Falsos Negativos & FNR & $FN / (TP + FN)$ & $[0, 1]$. $1 - \text{Recall}$ (Miss Rate). \\
+Precisión & PPV & $TP / (TP + FP)$ & $[0, 1]$. Certeza sobre alarmas positivas. \\
+Val. Predictivo Neg. & NPV & $TN / (TN + FN)$ & $[0, 1]$. Certeza sobre dictámenes negativos. \\
+Tasa Falsos Descubrimientos & FDR & $FP / (TP + FP)$ & $[0, 1]$. $1 - \text{Precisión}$. \\
+Tasa Falsas Omisiones & FOR & $FN / (TN + FN)$ & $[0, 1]$. $1 - \text{NPV}$. \\
+$F_1$-Score & $F_1$ & $2TP / (2TP + FP + FN)$ & $[0, 1]$. Media armónica balanceada. \\
+$F_2$-Score & $F_2$ & $5TP / (5TP + 4FN + FP)$ & $[0, 1]$. Énfasis prioritario en Recall. \\
+$F_{0.5}$-Score & $F_{0.5}$ & $1.25TP / (1.25TP + 0.25FN + FP)$ & $[0, 1]$. Énfasis prioritario en Precisión. \\
+Matthews Correlation & MCC & $\frac{TP \cdot TN - FP \cdot FN}{\sqrt{P \cdot N \cdot P^* \cdot N^*}}$ & $[-1, +1]$. Correlación simétrica total. \\
+Kappa de Cohen & $\kappa$ & $(p_o - p_e) / (1 - p_e)$ & $[-1, +1]$. Acuerdo corregido por azar. \\
+Estadístico de Youden & $J$ & $\text{TPR} + \text{TNR} - 1$ & $[-1, +1]$. Capacidad informada neta. \\
+Marcabilidad & MK & $\text{PPV} + \text{NPV} - 1$ & $[-1, +1]$. Confiabilidad en predicciones. \\
+Razón Verosimilitud ($+$) & $LR^+$ & $\text{TPR} / \text{FPR}$ & $[0, \infty)$. Multiplicador post-prueba positivo. \\
+Razón de Momios Diagnóstica & DOR & $(TP \cdot TN) / (FP \cdot FN)$ & $[0, \infty)$. Eficacia discriminativa diagnóstica. \\
+\bottomrule
+\end{tabularx}
+\end{table}

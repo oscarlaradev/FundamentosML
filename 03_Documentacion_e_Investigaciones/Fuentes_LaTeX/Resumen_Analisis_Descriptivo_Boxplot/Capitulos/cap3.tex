@@ -1,0 +1,66 @@
+\chapter{Resultados Estadísticos y Gráficas Boxplot}
+\label{Cap:Resultados_Descriptivo}
+
+A partir de la ejecución sobre ambas bases de datos se consolidaron las tablas estadísticas y sus respectivas gráficas de caja y bigotes.
+
+\section{Estadísticos del Dataset de Negocios Globales}
+
+La Tabla \ref{tab:resumen_negocios} concentra los estadísticos de las cinco variables financieras principales. Se observa que \texttt{crecimiento\_ingresos} presenta $109$ registros válidos ($2$ valores faltantes) y que tanto \texttt{precio\_actual} como \texttt{volumen\_promedio} exhiben una marcada asimetría positiva ($\mu > Q_2$).
+
+\begin{table}[H]
+\centering
+\caption{Resumen estadístico de las variables seleccionadas de \texttt{datos\_negocios\_globales\_20260819.csv}.}
+\label{tab:resumen_negocios}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Variable} & \textbf{N} & \textbf{Mínimo} & \textbf{Mediana ($Q_2$)} & \textbf{Media ($\mu$)} & \textbf{Desv. Est. ($\sigma$)} & \textbf{Máximo} \\
+\midrule
+\texttt{precio\_actual} & 111 & 1.23 & 77.77 & 159.74 & 269.57 & 1,802.98 \\
+\texttt{volumen\_promedio} & 111 & 16 & 3,834,204 & 10,010,417 & 20,019,448 & 144,516,088 \\
+\texttt{margen\_bruto} & 111 & 0.000 & 0.368 & 0.372 & 0.257 & 0.894 \\
+\texttt{crecimiento\_ingresos} & 109 & -0.315 & 0.123 & 0.147 & 0.169 & 0.852 \\
+\texttt{margen\_utilidad\_neto} & 111 & -0.419 & 0.160 & 0.164 & 0.154 & 0.630 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{Images/boxplot_negocios.png}
+\caption{Diagramas de caja para las variables financieras de negocios globales.}
+\label{fig:boxplot_negocios}
+\end{figure}
+
+\section{Análisis Descriptivo y Boxplot de Alumnos}
+
+En la Tabla \ref{tab:resumen_alumnos} y la Figura \ref{fig:boxplot_alumnos} se muestran los estadísticos de la instancia de alumnos ($N = 25$).
+
+\begin{table}[H]
+\centering
+\caption{Resumen estadístico de \texttt{BookInstancia\_Alumnos.csv} ($N=25$).}
+\label{tab:resumen_alumnos}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Variable} & \textbf{Mínimo} & \textbf{$Q_1$} & \textbf{Mediana} & \textbf{$Q_3$} & \textbf{Máximo} & \textbf{Media} & \textbf{Desv. Est.} \\
+\midrule
+\texttt{Edad} & 18.00 & 19.00 & 19.00 & 19.00 & 23.00 & 19.16 & 1.05 \\
+\texttt{Peso} & 1.47 & 64.00 & 80.00 & 94.00 & 106.00 & 75.71 & 21.69 \\
+\texttt{Altura} & 1.07 & 1.67 & 1.72 & 1.80 & 1.95 & 1.71 & 0.16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{Images/boxplot_alumnos_genero.png}
+\caption{Comparativa mediante boxplot de Edad, Peso y Altura segmentada por género.}
+\label{fig:boxplot_alumnos}
+\end{figure}
+
+\begin{observacion}
+La inspección visual mediante el diagrama de caja de \texttt{Peso} y \texttt{Altura} revela de inmediato un valor anómalo de captura en la instancia de alumnos: un registro con \texttt{Peso = 1.47} (que corresponde a estatura en metros) y \texttt{Altura = 1.07}, lo cual distorsiona los mínimos y justifica la limpieza y detección de \textit{outliers} previa al modelado.
+\end{observacion}

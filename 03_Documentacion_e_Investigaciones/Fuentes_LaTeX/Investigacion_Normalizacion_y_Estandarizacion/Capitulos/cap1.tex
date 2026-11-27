@@ -1,0 +1,26 @@
+\chapter{Fundamentación del Escalamiento de Características}
+\label{Cap:Teoria_Escalamiento}
+
+Muchos algoritmos de Machine Learning operan calculando distancias geométricas entre vectores de características o actualizando parámetros mediante descenso de gradiente. Cuando los atributos numéricos poseen magnitudes dispares (por ejemplo, \texttt{volumen\_promedio} en decenas de millones frente a \texttt{margen\_bruto} entre $0$ y $1$), las variables de mayor rango dominan artificialmente el cálculo \parencite{Geron2022}.
+
+\section{Normalización (Min-Max Scaling)}
+
+\begin{definicion}[title={\(\blacktriangleright\)\ Normalización Min-Max}]
+La normalización transforma linealmente cada observación $x_i$ al intervalo cerrado $[0, 1]$ mediante los valores mínimo y máximo de la característica \parencite{Han2011}:
+\begin{equation}
+    x_{\text{norm}} = \frac{x_i - x_{\min}}{x_{\max} - x_{\min}}
+\end{equation}
+\end{definicion}
+
+\textbf{Propiedades:} Preserva las relaciones de orden y las distancias relativas entre puntos, garantizando cotas estrictas en $[0, 1]$. Sin embargo, es altamente sensible a la presencia de \textit{outliers}, ya que un único valor extremo en $x_{\max}$ comprime el resto de la muestra en un subintervalo estrecho.
+
+\section{Estandarización (Z-Score Scaling)}
+
+\begin{definicion}[title={\(\blacktriangleright\)\ Estandarización Z-Score}]
+La estandarización centra la distribución en cero y escala su dispersión a varianza unitaria ($\mu' = 0$, $\sigma' = 1$) \parencite{Hastie2009}:
+\begin{equation}
+    x_{\text{est}} = \frac{x_i - \mu}{\sigma}
+\end{equation}
+\end{definicion}
+
+\textbf{Propiedades:} No acota los datos a un rango fijo $[a, b]$, por lo que es considerablemente menos destructiva cuando existen valores atípicos moderados. Es el escalamiento estándar requerido por algoritmos que asumen datos centrados o usan regularización L2 (como Regresión Logística, SVM y Análisis de Componentes Principales) \parencite{Bishop2006}.

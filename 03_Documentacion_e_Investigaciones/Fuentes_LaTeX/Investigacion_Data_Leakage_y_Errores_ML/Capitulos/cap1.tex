@@ -1,0 +1,112 @@
+\chapter[Fundamentos del Data Leakage]{Fundamentos y Taxonomía del \textit{Data Leakage} (Fuga de Datos)}
+
+En la ingeniería del aprendizaje automático supervisado, una de las fallas más silenciosas, frecuentes y costosas ocurre cuando un modelo obtiene métricas sobresalientes durante la fase de desarrollo fuera de línea (\emph{offline}), pero fracasa severamente al entrar en operación con datos reales. A diferencia de los errores de código que detienen la ejecución con una excepción explícita, la \textbf{fuga de datos} (\emph{Data Leakage}) deja al sistema funcionando sin alertas sintácticas, produciendo estimaciones optimistas completamente falsas sobre su capacidad de generalización \parencite{kaufman2012leakage, kapoor2023leakage}.
+
+\section{Definición Formal del \textit{Data Leakage}}
+
+\begin{definicion}[title={Fuga de Datos (\textit{Data Leakage})}]
+Se denomina \textbf{fuga de datos} al fenómeno mediante el cual información perteneciente al conjunto de validación o prueba, o información generada cronológicamente después del instante de predicción $t_{\text{pred}}$, se filtra de manera directa o indirecta hacia el proceso de preprocesamiento, selección de variables o entrenamiento del modelo $\hat{f}$ \parencite{kaufman2012leakage}.
+\end{definicion}
+
+En términos formales de aprendizaje estadístico, sea $\mathcal{I}(t_{\text{pred}})$ el conjunto legítimo de información disponible en el instante real en que el modelo debe emitir un pronóstico en producción, y sea $D_{\text{train}}$ la partición usada para ajustar sus parámetros $\hat{\theta}$ e hiperparámetros $\hat{\lambda}$. Existe fuga de datos si se cumple cualquiera de las dos condiciones siguientes:
+\begin{equation}
+    D_{\text{train}}^{\text{efectivo}} \not\perp D_{\text{test}}
+    \qquad \text{o bien} \qquad
+    \exists\, x_j \in \mathbf{x}_{\text{entrada}} \text{ tal que } x_j \notin \mathcal{I}(t_{\text{pred}})
+\end{equation}
+
+La primera condición describe la \textbf{contaminación estadística entre particiones}: el estimador aprende propiedades o distribuciones del conjunto de evaluación $D_{\text{test}}$, invalidando su independencia. La segunda condición describe la \textbf{violación de causalidad temporal o disponibilidad operativa}: una variable explicativa contiene señales que solo existen tras observar el evento objetivo $Y$ \parencite{kapoor2023leakage}.
+
+\section{Comparación Arquitectónica: Flujo Contaminado vs. Flujo Encapsulado}
+
+La diferencia crítica entre un flujo vulnerable y una arquitectura segura radica en el orden estricto en que se ejecutan la partición de los datos y las transformaciones con parámetros aprendidos ($\mu$, $\sigma$, medianas de imputación, pesos de PCA o frecuencias de codificación). La Figura~\ref{fig:flujo_leakage} esquematiza ambos escenarios.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+    scale=0.88, transform shape,
+    font=\footnotesize\sffamily,
+    box/.style={draw=#1, fill=#1!10, text=IcdiaDark, rounded corners=2mm, minimum width=2.45cm, minimum height=0.85cm, align=center, thick, inner sep=4pt},
+    badbox/.style={draw=IcdiaRed, fill=IcdiaRedLight, text=IcdiaRed, rounded corners=2mm, minimum width=2.45cm, minimum height=0.85cm, align=center, thick, inner sep=4pt},
+    goodbox/.style={draw=IcdiaTeal, fill=IcdiaTealLight, text=IcdiaTeal, rounded corners=2mm, minimum width=2.45cm, minimum height=0.85cm, align=center, thick, inner sep=4pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=IcdiaDark},
+    badarr/.style={-{Stealth[length=2.2mm]}, thick, color=IcdiaRed},
+    goodarr/.style={-{Stealth[length=2.2mm]}, thick, color=IcdiaTeal}
+]
+  % Fila superior: FLUJO INCORRECTO (CON FUGA)
+  \node[anchor=west, font=\bfseries\small, text=IcdiaRed] at (-0.2, 2.55) {(a) Flujo incorrecto (con fuga de preprocesamiento):};
+  \node[box=IcdiaDark] (d1) at (1.1, 1.6) {Dataset completo\\$D$};
+  \node[badbox] (prep1) at (4.4, 1.6) {\textbf{fit\_transform($D$)}\\$\mu_D, \sigma_D$, Sel. Var.};
+  \node[box=IcdiaGray] (split1) at (7.7, 1.6) {Split tardío\\Train / Test};
+  \node[badbox] (eval1) at (11.1, 1.6) {Test contaminado\\(Error irreal $\downarrow$)};
+
+  \draw[badarr] (d1) -- (prep1);
+  \draw[badarr] (prep1) -- (split1);
+  \draw[badarr] (split1) -- (eval1);
+  \draw[badarr, dashed] (prep1.north) to[bend left=22] node[above, font=\scriptsize, text=IcdiaRed] {Filtra estadísticos de Test hacia Train} (eval1.north);
+
+  % Separador
+  \draw[IcdiaRule, dashed] (-0.2, 0.55) -- (12.6, 0.55);
+
+  % Fila inferior: FLUJO CORRECTO (SIN FUGA)
+  \node[anchor=west, font=\bfseries\small, text=IcdiaTeal] at (-0.2, 0.05) {(b) Flujo correcto encapsulado (sin fuga):};
+  \node[box=IcdiaDark] (d2) at (1.1, -1.05) {Dataset completo\\$D$};
+  \node[goodbox] (split2) at (4.2, -1.05) {\textbf{Split primario}\\$D_{\text{train}}$ vs. $D_{\text{test}}$};
+  \node[goodbox] (tr2) at (7.6, -0.55) {\textbf{Pipeline.fit($D_{\text{train}}$)}\\Solo $\mu_{\text{train}}, \sigma_{\text{train}}$};
+  \node[goodbox] (te2) at (7.6, -1.75) {\textbf{transform($D_{\text{test}}$)}\\Usa $\mu_{\text{train}}, \sigma_{\text{train}}$};
+  \node[goodbox] (eval2) at (11.1, -1.05) {Evaluación honesta\\(Coincide con prod.)};
+
+  \draw[goodarr] (d2) -- (split2);
+  \draw[goodarr] (split2.east) -- (tr2.west);
+  \draw[goodarr] (split2.east) -- (te2.west);
+  \draw[goodarr] (tr2.east) -- (eval2.west);
+  \draw[goodarr] (te2.east) -- (eval2.west);
+\end{tikzpicture}
+\caption{Comparación estructural entre un flujo con fuga de preprocesamiento y un flujo encapsulado mediante ajuste exclusivo en entrenamiento.}
+\label{fig:flujo_leakage}
+\end{figure}
+
+\section{Taxonomía Completa de las Fuentes de Fuga de Datos}
+
+A partir de las taxonomías propuestas por \textcite{kaufman2012leakage} y \textcite{kapoor2023leakage}, las fugas de datos en problemas tabulares, de series temporales y de clasificación supervisada se organizan en seis categorías fundamentales:
+
+\begin{enumerate}
+    \item \textbf{Fuga del Objetivo o Variables Post-Evento (\textit{Target / Outcome Leakage}):}
+    Ocurre cuando entre las características de entrada figura una variable que es consecuencia directa de la etiqueta objetivo o que solo se registra después de ocurrido el fenómeno.
+    \begin{itemize}
+        \item \emph{Ejemplo industrial/médico:} Incluir \texttt{dias\_hospitalizacion} o \texttt{antibiotico\_aplicado} para predecir al momento del ingreso si un paciente desarrollará sepsis; o usar \texttt{comision\_cobrada} para predecir si una venta será aprobada.
+    \end{itemize}
+
+    \item \textbf{Fuga de Preprocesamiento Global (\textit{Preprocessing Leakage}):}
+    Sucede al calcular parámetros estadísticos globales sobre el conjunto íntegro $D$ antes de dividirlo en entrenamiento y prueba (o antes de la partición interna por pliegues en validación cruzada $K$-fold) \parencite{geron2022hands}. Abarca:
+    \begin{itemize}
+        \item Estandarización (\emph{Z-score}) o escalado \emph{Min-Max} ajustado sobre todo $D$.
+        \item Imputación de valores faltantes mediante la media o mediana global.
+        \item Sobremuestreo sintético (\emph{SMOTE}) o reducción de dimensionalidad (\emph{PCA}) aplicado previo a la partición, generando copias o combinaciones vecinas de muestras de prueba dentro del entrenamiento.
+        \item Codificación supervisada (\emph{Target Encoding}) calculada sin esquema \emph{out-of-fold}.
+    \end{itemize}
+
+    \item \textbf{Fuga en Selección de Características (\textit{Feature Selection Leakage}):}
+    Como advierten \textcite{hastie2009elements}, seleccionar un subconjunto de $k$ variables con mayor correlación de Pearson, chi-cuadrado o información mutua frente a $Y$ utilizando todas las filas de $D$, y posteriormente ejecutar validación cruzada solo sobre esas $k$ columnas, produce estimaciones de error severamente sesgadas hacia abajo incluso cuando las variables son ruido puro.
+
+    \item \textbf{Fuga Temporal o de Anticipación (\textit{Temporal / Look-ahead Leakage}):}
+    Aparece cuando la estructura secuencial del tiempo es ignorada mediante un barajado aleatorio (\texttt{shuffle=True}) en la partición o cuando se construyen promedios móviles centrados, rezagos invertidos o imputaciones hacia atrás (\emph{backfill}) que utilizan mediciones del día $t+1$ para predecir el instante $t$.
+
+    \item \textbf{Fuga por Agrupamiento o Entidad Compartida (\textit{Group / Entity Leakage}):}
+    Ocurre cuando múltiples registros pertenecen a un mismo individuo, lote de producción, sensor o estación geográfica, y algunos registros de esa misma entidad quedan en entrenamiento mientras otros pasan a prueba. El algoritmo memoriza la firma particular de la entidad en lugar de aprender la relación física general.
+
+    \item \textbf{Fuga por Duplicados y Metadatos del Sistema de Adquisición:}
+    Registros duplicados tras procesos de \emph{data augmentation} o fusiones de tablas SQL repartidos a ambos lados del \emph{split}; o bien atributos artefactuales de captura (por ejemplo, el identificador del laboratorio, marca de agua de imagen o fecha de carga) correlacionados espuriamiente con la clase \parencite{kapoor2023leakage}.
+\end{enumerate}
+
+\section{Síntomas de Alerta Temprana en Auditoría de Modelos}
+
+\begin{importante}[title={Señales de Diagnóstico de una Posible Fuga de Datos}]
+Un ingeniero en ciencia de datos debe sospechar inmediatamente la presencia de \emph{Data Leakage} ante cualquiera de los siguientes síntomas:
+\begin{enumerate}
+    \item \textbf{Rendimiento inverosímil (\textit{Too Good to Be True}):} Métricas casi perfectas ($R^2 > 0.99$, $\text{RMSE} \to 0$ o AUC $> 0.99$) en fenómenos físicos, económicos o humanos naturalmente ruidosos.
+    \item \textbf{Concentración anómala de importancia:} Una sola característica concentra más del $70\text{--}80\%$ de la importancia en árboles o una magnitud desproporcionada de peso $|\hat{\beta}_j|$ sin justificación causal previa al evento.
+    \item \textbf{Brecha catastrófica \emph{Offline $\to$ Online}:} El error evaluado en validación es mínimo, pero al evaluar un lote nuevo independiente o en producción el error se dispara por encima incluso de un predictor ingenuo (media o moda).
+    \item \textbf{Inestabilidad ante la eliminación del \emph{split} previo:} Cuando al reescribir el código dentro de un \texttt{Pipeline} estricto el desempeño cae bruscamente, queda demostrada la existencia previa de fuga de preprocesamiento.
+\end{enumerate}
+\end{importante}

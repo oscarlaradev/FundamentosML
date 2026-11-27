@@ -1,0 +1,104 @@
+\chapter{Compromiso entre Métricas, Curvas ROC, PRC y Ajuste de Umbrales}
+\label{Cap:Umbrales_Curvas}
+
+Una matriz de confusión binaria no representa una entidad estática e inmutable del modelo, sino una fotografía instantánea tomada en un punto de operación específico determinado por el \textbf{umbral de decisión probabilístico} ($\tau \in [0, 1]$) \parencite{Fawcett2006}. La mayoría de los algoritmos modernos (regresión logística, redes neuronales, gradiente potenciado, bosques aleatorios) generan estimaciones continuas de probabilidad condicional $s(\mathbf{x}) = \hat{P}(Y=1 \mid \mathbf{x})$. En este capítulo se analiza la dinámica paramétrica al desplazar dicho umbral y las curvas multidimensionales derivadas.
+
+\section{Dinámica Operacional del Umbral de Decisión (\texorpdfstring{$\tau$}{tau})}
+
+La regla de decisión estándar discretiza la salida continua mediante una función escalón con umbral fijo:
+\begin{equation}
+\hat{y}(\mathbf{x}; \tau) = \begin{cases}
+1, & \text{si } s(\mathbf{x}) \ge \tau \\
+0, & \text{si } s(\mathbf{x}) < \tau
+\end{cases}
+\end{equation}
+
+Aunque por convención matemática se suele adoptar $\tau = 0.50$, este valor resulta raramente óptimo en la práctica ingenieril:
+\begin{itemize}
+    \item \textbf{Umbral permisivo ($\tau \to 0$)}: El clasificador etiqueta casi toda instancia como positiva. Por ende:
+    \begin{equation}
+    TP \to P, \quad FP \to N, \quad FN \to 0, \quad TN \to 0
+    \end{equation}
+    La Sensibilidad alcanza el valor máximo ($\text{TPR} \to 1.0$), pero la Especificidad colapsa a cero ($\text{TNR} \to 0$) y la Precisión se degrada hasta la prevalencia basal $\pi$.
+    \item \textbf{Umbral restrictivo ($\tau \to 1$)}: El clasificador únicamente emite una alerta positiva ante una certeza absoluta. Consecuentemente:
+    \begin{equation}
+    TP \to 0, \quad FP \to 0, \quad FN \to P, \quad TN \to N
+    \end{equation}
+    La Especificidad es perfecta ($\text{TNR} \to 1.0$) y la Precisión es máxima, pero la Sensibilidad se anula por completo ($\text{TPR} \to 0$).
+\end{itemize}
+
+En la Figura \ref{fig:tradeoff_umbrales} se grafica la evolución de las cinco principales métricas al variar el umbral $\tau$ de $0.01$ a $0.99$. Se evidencia con claridad el cruce antagónico entre la precisión y la sensibilidad, así como el punto de máxima eficiencia para el $F_1$-score.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{fig_tradeoff_umbrales.png}
+\caption{Sensibilidad paramétrica y compromiso operativo (\textit{Trade-off}) de las métricas al variar continuamente el umbral probabilístico $\tau$.}
+\label{fig:tradeoff_umbrales}
+\end{figure}
+
+\section{La Curva de Característica Operativa del Receptor (ROC) y ROC-AUC}
+
+La curva ROC (\textit{Receiver Operating Characteristic}) sintetiza la totalidad de matrices de confusión posibles generadas al barrer $\tau$ a lo largo de todo el intervalo $[0, 1]$ \parencite{Fawcett2006}.
+
+\subsection{Definición del Espacio ROC}
+Se define como una curva paramétrica bidimensional en el plano cartesiano unitario $[0, 1] \times [0, 1]$:
+\begin{equation}
+\text{Eje Abscisas (X): } \text{FPR}(\tau) = \frac{FP(\tau)}{N} = 1 - \text{TNR}(\tau)
+\end{equation}
+\begin{equation}
+\text{Eje Ordenadas (Y): } \text{TPR}(\tau) = \frac{TP(\tau)}{P} = \text{Sensibilidad}(\tau)
+\end{equation}
+
+\subsection{Área Bajo la Curva ROC (ROC-AUC)}
+El escalar integral ROC-AUC cuantifica la capacidad global del modelo para ordenar las instancias según su riesgo relativo:
+\begin{equation}
+\label{eq:roc_auc}
+\text{ROC-AUC} = \int_{0}^{1} \text{TPR}(\text{FPR}^{-1}(u)) \, du \in [0, 1]
+\end{equation}
+
+\begin{definicion}[title=Interpretación Probabilística del AUC]
+El valor de ROC-AUC es rigurosamente equivalente a la probabilidad de que el clasificador asigne una puntuación continua mayor a una instancia positiva seleccionada al azar que a una instancia negativa seleccionada al azar:
+\begin{equation}
+\text{ROC-AUC} = P\big(s(\mathbf{x}^+) > s(\mathbf{x}^-)\big)
+\end{equation}
+donde $\mathbf{x}^+ \in \mathcal{C}_1$ y $\mathbf{x}^- \in \mathcal{C}_0$. Un clasificador aleatorio obtiene $\text{AUC} = 0.50$, mientras que un clasificador perfecto alcanza $\text{AUC} = 1.00$.
+\end{definicion}
+
+En la Figura \ref{fig:curva_roc} se presenta la curva ROC experimental, ilustrando la localización del punto de corte óptimo según el índice $J$ de Youden: $\tau^* = \arg\max_\tau (\text{TPR}(\tau) - \text{FPR}(\tau))$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{fig_curva_roc_auc.png}
+\caption{Curva ROC y área bajo la curva (AUC = $0.938$), contrastada contra la línea de clasificación aleatoria e identificando el umbral óptimo de Youden.}
+\label{fig:curva_roc}
+\end{figure}
+
+\section{La Curva Precisión-Exhaustividad (\textit{Precision-Recall}) y PR-AUC}
+
+Aunque la curva ROC es invariante ante el desbalance de clases (debido a que TPR y FPR se calculan sobre denominadores fijos de condición real), en problemas de detección de anomalías o fraudes donde los negativos superan a los positivos por varios órdenes de magnitud ($N \gg P$), la curva ROC puede exhibir un comportamiento excesivamente optimista \parencite{Davis2006}.
+
+\subsection{La Limitación de ROC ante Desbalances Extremos}
+Si $N = 1,000,000$ y $FP = 1,000$, la tasa de falsos positivos permanece insignificante:
+\begin{equation}
+\text{FPR} = \frac{1,000}{1,000,000} = 0.001
+\end{equation}
+haciendo que la curva ROC luzca sobresaliente. Sin embargo, si los positivos reales son solo $P = 100$ y $TP = 80$, la precisión en la práctica real es pésima:
+\begin{equation}
+\text{Precisión} = \frac{80}{80 + 1,000} = \frac{80}{1,080} = 7.4\%
+\end{equation}
+Es decir, el usuario recibirá más de $92\%$ de falsas alarmas.
+
+\subsection{Curva PRC y Precisión Promedio (\textit{Average Precision})}
+Por esta razón, en datos asimétricos se recurre a la curva \textit{Precision-Recall} (PRC), la cual mapea el Recall en el eje X y la Precisión en el eje Y. La línea basal ya no es diagonal, sino una horizontal constante a la altura de la prevalencia $\pi = P/\text{Total}$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{fig_curva_prc_auc.png}
+\caption{Curva Precision-Recall (PRC) y valor de Precisión Promedio (AP = $0.934$), con marcación del punto de máxima media armónica $F_1$.}
+\label{fig:curva_prc}
+\end{figure}
+
+En la Figura \ref{fig:curva_prc} se visualiza la curva PRC, donde el área bajo la curva se aproxima analíticamente mediante la Precisión Promedio (\textit{Average Precision}, AP):
+\begin{equation}
+\text{AP} = \sum_{k} (\text{Recall}_k - \text{Recall}_{k-1}) \cdot \text{Precision}_k
+\end{equation}

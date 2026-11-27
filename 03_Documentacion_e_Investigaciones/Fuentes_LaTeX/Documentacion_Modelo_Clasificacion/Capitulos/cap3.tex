@@ -1,0 +1,23 @@
+\chapter{Evaluación de Predicciones}
+
+\section{Análisis de Resultados del Conjunto de Prueba}
+Con la intención de verificar la capacidad de generalización del modelo, se llevó a cabo el procedimiento de predicción sobre el subconjunto de prueba, que abarca un total de 20 instancias no expuestas al modelo durante la fase de entrenamiento.
+
+Los resultados finales obtenidos, donde se contrastan los valores reales (\texttt{Clase\_Real}) frente a los valores pronosticados por el modelo (\texttt{Clase\_Predicha}), muestran un grado de ajuste satisfactorio. 
+
+\section{Detalles de la Predicción (Muestra)}
+A continuación se destaca la naturaleza del desempeño observando el registro de aciertos de las 20 instancias:
+
+\begin{itemize}
+    \item Se registró un total de \textbf{18 predicciones correctas}, donde la clase predicha coincidió plenamente con la clase real (indicador de \texttt{Acierto = True}).
+    \item Se registraron únicamente \textbf{2 errores de clasificación} (indicador de \texttt{Acierto = False}), que corresponden a los \textit{Casos 11} y \textit{19}. En ambos escenarios, la clase real correspondía a \texttt{Bajo\_Riesgo}, pero el modelo estimó la clase \texttt{Alto\_Rendimiento}.
+\end{itemize}
+
+\section{Métricas de Evaluación Global}
+Con base en los registros procesados durante esta etapa, podemos obtener la métrica principal de exactitud general del modelo (\textit{Accuracy}):
+
+\begin{equation}
+    Accuracy = \frac{\text{Número de Aciertos}}{\text{Total de Instancias}} = \frac{18}{20} = 0.90
+\end{equation}
+
+El modelo de clasificación exhibe una exactitud del \textbf{90.0\%} sobre el conjunto de validación (Prueba de Evaluación de Predicciones). Esta alta tasa de aciertos fundamenta la validez de los coeficientes obtenidos por la regresión logística y la viabilidad de utilizar la aproximación \textit{Softmax} en este entorno, brindando probabilidades consistentes con los perfiles demográficos observados.

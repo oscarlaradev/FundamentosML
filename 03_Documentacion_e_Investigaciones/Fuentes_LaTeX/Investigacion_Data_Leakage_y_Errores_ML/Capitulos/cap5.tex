@@ -1,0 +1,125 @@
+\chapter[Validación Experimental y Protocolos]{Validación Experimental Reproducible y Protocolos de Prevención}
+
+Tras establecer las bases formales de la fuga de datos, la descomposición sesgo-varianza, las métricas de residuo y el análisis metrológico MSA, este capítulo presenta los resultados experimentales directos de los \textbf{Experimentos 1A y 1B} junto con patrones implementables en Python y una lista de auditoría operativa para evitar fugas en proyectos de aprendizaje automático.
+
+\section{Demostración Empírica de \textit{Data Leakage} (Experimentos 1A y 1B)}
+
+El script autónomo \texttt{simulacion\_leakage\_errores.py} reprodujo dos escenarios arquetípicos de fuga con semilla fija (\texttt{202611}) y ajuste lineal por mínimos cuadrados ordinarios:
+
+\begin{itemize}
+    \item \textbf{Experimento 1A (Fuga en Selección de Características sobre Ruido Puro):} Se generaron $n = 100$ observaciones con $p = 1000$ predictores gaussianos completamente independientes de la variable objetivo $Y \sim \mathcal{N}(50, 5^2)$ (señal real nula). Seleccionar las $k = 10$ columnas con mayor correlación aparente sobre las $100$ muestras antes de dividir ($70/30$) fabricó una capacidad predictiva ilusoria que desapareció por completo cuando el modelo se enfrentó a $200$ registros nuevos de producción.
+    \item \textbf{Experimento 1B (Fuga de Objetivo / Variable \textit{Proxy} Post-Evento):} Se simuló el consumo energético industrial real $Y = 12 + 0.45\,\text{Temp} + 1.8\,\text{Carga} + \varepsilon$ ($n = 150$, $\sigma = 1.2$), incorporando además una variable contable generada tras cerrar el ciclo (\texttt{proxy\_post} $= 0.92\,Y + \eta$). Cuando dicha variable falta en tiempo de inferencia y recibe su promedio histórico, el modelo con fuga colapsa drásticamente.
+\end{itemize}
+
+Los resultados verificados de ambos experimentos se concentran en la Tabla~\ref{tab:resultados_leakage_exp1}.
+
+\begin{table}[!ht]
+\centering
+\caption{Comparación verificada de métricas con fuga vs. flujo limpio en prueba y producción (Experimentos 1A y 1B).}
+\label{tab:resultados_leakage_exp1}
+\small
+\begin{tabularx}{\textwidth}{@{}Y r r r r@{}}
+\toprule
+\textbf{Escenario / Régimen Evaluado} & \textbf{MAE} & \textbf{MSE} & \textbf{RMSE} & \textbf{$R^2$} \\
+\midrule
+\multicolumn{5}{@{}p{\textwidth}@{}}{\textit{Experimento 1A: Selección de $k=10$ variables de $p=1000$ aleatorias (señal real $= 0$)}} \\
+Con Fuga (Test contaminado) & $3.8152$ & $20.4802$ & $4.5255$ & $+0.1647$ \\
+Sin Fuga (Test honesto dentro de train) & $4.3592$ & $28.6804$ & $5.3554$ & $-0.1698$ \\
+Predictor Base (Media constante de train) & $4.2448$ & $26.1399$ & $5.1127$ & $-0.0662$ \\
+Con Fuga evaluado en Producción ($n=200$) & $4.5541$ & $34.1881$ & $5.8471$ & $\mathbf{-0.3693}$ \\
+\midrule
+\multicolumn{5}{@{}p{\textwidth}@{}}{\textit{Experimento 1B: Variable proxy post-evento en consumo energético industrial}} \\
+Con Target Leakage (Validación offline) & $0.1930$ & $0.0564$ & $0.2375$ & $+0.9988$ \\
+Con Target Leakage (Producción real) & $5.3530$ & $40.8014$ & $6.3876$ & $\mathbf{+0.1046}$ \\
+Modelo Limpio sin Fuga (Validación $=$ Prod.) & $0.7707$ & $0.9530$ & $0.9762$ & $\mathbf{+0.9791}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{importante}[title={Conclusión Experimental de los Casos 1A y 1B}]
+En el Experimento~1A, la fuga en selección de características engaña al investigador mostrando un coeficiente positivo $R^2 = +0.1647$, cuando en realidad el modelo es \textbf{peor que predecir siempre la constante promedio} ($R^2 = -0.3693$, $\text{RMSE} = 5.8471$ frente a $5.1127$). En el Experimento~1B, la fuga de objetivo produce un espejismo casi perfecto ($\text{RMSE} = 0.2375$, $R^2 = 0.9988$) cuyo error se multiplica por \textbf{$26.9\times$} en producción ($\text{RMSE} = 6.3876$), mientras que eliminar la variable post-evento entrega un sistema honesto, estable y altamente preciso ($R^2 = 0.9791$).
+\end{importante}
+
+\section{Patrones de Ingeniería Anti-Fuga en Python (\textit{Scikit-learn})}
+
+La defensa técnica más robusta consiste en delegar el aislamiento entre particiones directamente a objetos composicionales \texttt{Pipeline} y \texttt{ColumnTransformer} \parencite{pedregosa2011scikit, geron2022hands}, garantizando que toda imputación, escalado, codificación y selección supervisada ejecute \texttt{.fit()} exclusivamente dentro de cada pliegue de entrenamiento durante la validación cruzada. El Listado~\ref{lst:pipeline_antifuga} presenta la plantilla recomendada.
+
+\begin{lstlisting}[style=icdiapython, caption={Arquitectura segura en Scikit-learn mediante Pipeline, ColumnTransformer y partición temporal o agrupada.}, label={lst:pipeline_antifuga}]
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.feature_selection import SelectKBest, f_regression
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import GroupKFold, TimeSeriesSplit, cross_validate
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+# 1. Separar primero variables numéricas y categóricas (solo disponibles en t_pred)
+num_cols = ["temperatura_c", "carga_kw", "horas_operacion"]
+cat_cols = ["turno", "linea_produccion"]
+
+# 2. Encapsular preprocesamiento: NUNCA usar fit_transform sobre X completo
+preprocesador = ColumnTransformer(transformers=[
+    ("num", Pipeline([
+        ("imputar", SimpleImputer(strategy="median")),
+        ("escalar", StandardScaler()),
+    ]), num_cols),
+    ("cat", Pipeline([
+        ("imputar", SimpleImputer(strategy="most_frequent")),
+        ("onehot", OneHotEncoder(handle_unknown="ignore")),
+    ]), cat_cols),
+])
+
+# 3. Incluir selección de características y modelo dentro del mismo Pipeline
+flujo_seguro = Pipeline(steps=[
+    ("prep", preprocesador),
+    ("selector", SelectKBest(score_func=f_regression, k=5)),
+    ("modelo", RandomForestRegressor(n_estimators=200, random_state=42)),
+])
+
+# 4. Elegir esquema de CV acorde a la estructura física (temporal o por grupos)
+cv_temporal = TimeSeriesSplit(n_splits=5)
+resultados = cross_validate(
+    flujo_seguro, X_train, y_train, cv=cv_temporal,
+    scoring=("neg_mean_absolute_error", "neg_root_mean_squared_error"),
+    return_train_score=True,
+)
+\end{lstlisting}
+
+Para ajuste de hiperparámetros (\texttt{GridSearchCV} o \texttt{RandomizedSearchCV}), debe aplicarse \textbf{validación cruzada anidada} (\emph{Nested CV}): un bucle externo estima el error de generalización insesgado mientras el bucle interno optimiza hiperparámetros únicamente sobre los pliegues internos de entrenamiento \parencite{hastie2009elements}.
+
+\section{Protocolo Operativo de Auditoría Pre-Despliegue}
+
+Antes de aprobar un modelo para entorno productivo, la Tabla~\ref{tab:checklist_auditoria} sintetiza la auditoría integral de diez puntos que unifica prevención de fuga, diagnóstico de error y control metrológico MSA.
+
+\begin{table}[!ht]
+\centering
+\caption{Lista de verificación operativa contra Data Leakage y errores predictivos/MSA.}
+\label{tab:checklist_auditoria}
+\small
+\begin{tabularx}{\textwidth}{@{}c l Y@{}}
+\toprule
+\textbf{\#} & \textbf{Dimensión} & \textbf{Verificación Obligatoria Antes de Entrenar o Desplegar} \\
+\midrule
+1 & Causalidad & \textquestiondown{}Todas las columnas de entrada existen antes del instante real $t_{\text{pred}}$? \\
+2 & Partición & \textquestiondown{}Se dividió $D_{\text{train}}$ / $D_{\text{test}}$ antes de imputar, escalar, balancear o filtrar? \\
+3 & Pipeline & \textquestiondown{}Cada transformador con parámetros está encapsulado en \texttt{Pipeline}? \\
+4 & Tiempo & En series temporales, \textquestiondown{}se usó corte cronológico o \texttt{TimeSeriesSplit} sin barajado? \\
+5 & Entidades & \textquestiondown{}Se verificó con \texttt{GroupKFold} que ningún ID/paciente/lote aparezca en train y test? \\
+6 & Duplicados & \textquestiondown{}Se eliminaron filas repetidas exactas o casi exactas previo al \emph{split}? \\
+7 & Complejidad & \textquestiondown{}La brecha $E_{\text{test}} - E_{\text{train}}$ confirma ausencia de sobreajuste severo? \\
+8 & Métricas & \textquestiondown{}Se contrastó $\text{RMSE}/\text{MAE}$ y $\text{MBE}$ para detectar \emph{outliers} o sesgo? \\
+9 & Calidad MSA & \textquestiondown{}Las variables de sensores cumplen $\%$GRR $< 30\%$ ($\text{ideal} < 10\%$)? \\
+10 & Monitoreo & \textquestiondown{}Existe vigilancia continua de \emph{drift} y estabilidad tras el despliegue? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusiones Generales}
+
+El análisis teórico y experimental desarrollado permite sintetizar cuatro conclusiones fundamentales para la práctica profesional en Ciencia de Datos e Inteligencia Artificial:
+\begin{enumerate}
+    \item \textbf{La evaluación precede al algoritmo:} Un flujo contaminado por \emph{Data Leakage} destruye por completo la validez científica de cualquier comparación entre modelos. Como demostró el Experimento~1A, incluso sobre ruido puramente aleatorio la fuga fabrica $R^2$ positivos espurios que fracasan en producción.
+    \item \textbf{El error debe diagnosticarse multidimensionalmente:} Ninguna métrica aislada describe toda la realidad. La combinación conjunta de \textbf{MAE} (escala típica robusta), \textbf{RMSE} (sensibilidad a desvíos críticos), la razón $\text{RMSE}/\text{MAE}$, el \textbf{MBE} (sesgo con signo) y el \textbf{MASE} (desempeño relativo frente a referencia ingenua) revela tanto valores atípicos extremos como fallas de calibración.
+    \item \textbf{La descomposición sesgo--varianza dicta los límites del ajuste:} Aumentar indiscriminadamente la complejidad reduce $E_{\text{train}}$, pero dispara la varianza fuera de muestra.
+    \item \textbf{La calidad metrológica (MSA) condiciona el techo del modelo:} Un sistema de medición con $\%$GRR superior al $30\%$ atenúa las pendientes reales, eleva el error irreducible $\sigma_\varepsilon^2$ y exige intervenir la instrumentación física antes de insistir en modelos más complejos.
+\end{enumerate}

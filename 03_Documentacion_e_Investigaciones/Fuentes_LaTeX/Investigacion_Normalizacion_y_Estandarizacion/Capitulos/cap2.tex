@@ -1,0 +1,28 @@
+\chapter{Criterios de Selección y Prevención de Data Leakage}
+\label{Cap:Criterios_Escalamiento}
+
+Seleccionar correctamente entre normalización y estandarización depende de la naturaleza estadística de las variables y de la familia de algoritmos empleados.
+
+\section{Guía Comparativa por Algoritmo}
+
+\begin{table}[H]
+\centering
+\caption{Comparación y aplicabilidad entre Normalización Min-Max y Estandarización Z-Score.}
+\label{tab:norm_vs_std}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Normalización Min-Max} & \textbf{Estandarización Z-Score} \\
+\midrule
+Rango de salida & Acotado exactamente a $[0, 1]$ & Sin cota fija ($\mu = 0, \sigma = 1$) \\
+Sensibilidad a outliers & Alta & Moderada / Baja \\
+Algoritmos recomendados & KNN, Redes Neuronales, procesamiento de imágenes & Regresión Logística, SVM, Regresión Lineal con regularización, PCA \\
+Clase en Scikit-Learn & \texttt{MinMaxScaler()} & \texttt{StandardScaler()} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Prevención de Fuga de Datos (Data Leakage)}
+
+\begin{importante}
+Al entrenar modelos supervisados, los parámetros de escalamiento ($x_{\min}, x_{\max}, \mu, \sigma$) deben calcularse \textbf{exclusivamente sobre el conjunto de entrenamiento} (\texttt{fit\_transform}) y aplicarse posteriormente al conjunto de prueba (\texttt{transform}). Calcular la media o el máximo sobre el dataset completo introduce fuga de información del conjunto de prueba hacia el entrenamiento \parencite{Geron2022}.
+\end{importante}

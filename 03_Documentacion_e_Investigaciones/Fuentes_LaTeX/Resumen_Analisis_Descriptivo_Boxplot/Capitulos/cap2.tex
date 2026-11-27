@@ -1,0 +1,38 @@
+\chapter{Implementación en Python}
+\label{Cap:Codigo_Descriptivo}
+
+El análisis se implementó mediante los scripts \texttt{P05\_AnalisisDataset.py}, \texttt{P06\_RevVariablesNumericas.py} y \texttt{P08\_RevVariablesNumericas.py}, utilizando las librerías \texttt{pandas}, \texttt{numpy} y \texttt{matplotlib}.
+
+\section{Análisis Cuantitativo del Dataset de Negocios}
+
+En el Listado \ref{lst:p05_analisis} se muestra la rutina utilizada para extraer las medidas estadísticas básicas sobre las variables financieras corporativas.
+
+\begin{lstlisting}[style=icdiapython, caption={Fragmento de P05\_AnalisisDataset.py para estadísticas descriptivas.}, label={lst:p05_analisis}]
+import numpy as np
+import pandas as pd
+
+archivo = pd.read_csv("datos_negocios_globales_20260819.csv")
+for col in ["precio_actual", "margen_bruto", "crecimiento_ingresos", "margen_utilidad_neto"]:
+    serie = archivo[col].dropna()
+    print(f"Columna: {col}")
+    print("Min:", serie.min(), "Max:", serie.max())
+    print("Promedio:", np.mean(serie), "DesvStd:", np.std(serie))
+\end{lstlisting}
+
+\section{Generación de Diagramas de Caja (Boxplot)}
+
+Para complementar los valores numéricos con una inspección visual de la dispersión y los valores atípicos, los scripts \texttt{P06} y \texttt{P08} generan diagramas de caja univariados y comparativos por género sobre \texttt{BookInstancia\_Alumnos.csv} (Listado \ref{lst:p08_boxplot}).
+
+\begin{lstlisting}[style=icdiapython, caption={Segmentación por género y generación de boxplot (P08\_RevVariablesNumericas.py).}, label={lst:p08_boxplot}]
+import matplotlib.pyplot as plt
+import pandas as pd
+
+archivo = pd.read_csv("BookInstancia_Alumnos.csv")
+mujeres = archivo[archivo["Genero"] == "f"]
+hombres = archivo[archivo["Genero"] == "m"]
+
+for col in ["Edad", "Peso", "Altura"]:
+    plt.boxplot([mujeres[col], hombres[col]], tick_labels=["Femenino", "Masculino"])
+    plt.title(f"Distribucion de {col} por genero")
+    plt.show()
+\end{lstlisting}

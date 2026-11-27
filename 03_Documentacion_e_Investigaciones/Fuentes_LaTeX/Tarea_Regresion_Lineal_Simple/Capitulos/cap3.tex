@@ -1,0 +1,120 @@
+\chapter{Trazabilidad Algorítmica y Corrida Paso a Paso}
+\label{Cap:Trazabilidad_Algoritmica}
+
+En este capítulo se presenta la corrida de escritorio exhaustiva (\textit{Trace Table}) de las seis instancias evaluadas en el código, desglosando los valores numéricos exactos tanto en representación fraccionaria como decimal.
+
+\section{Tabla de Corrida Manual (Trace Table)}
+
+A partir de los vectores $\mathbf{x} = [1, 2, 3, 4, 5, 6]$ e $\mathbf{y} = [52, 56, 59, 64, 67, 72]$, se calculan en primera instancia las medias aritméticas muestrales:
+\begin{align}
+\bar{x} &= \frac{1 + 2 + 3 + 4 + 5 + 6}{6} = \frac{21}{6} = 3.5 \\[0.4em]
+\bar{y} &= \frac{52 + 56 + 59 + 64 + 67 + 72}{6} = \frac{370}{6} = \frac{185}{3} \approx 61.666667
+\end{align}
+
+En la Tabla \ref{tab:trazabilidad_completa} se sintetizan los cálculos ejecutados por ambos ciclos \texttt{for} del programa.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Trazabilidad paso a paso de las transformaciones aritméticas y residuales.}
+\label{tab:trazabilidad_completa}
+\begin{tabular}{cccccccccc}
+\toprule
+\textbf{$i$} & \textbf{$x_i$} & \textbf{$y_i$} & \textbf{$x_i - \bar{x}$} & \textbf{$y_i - \bar{y}$} & \textbf{Prod.} & \textbf{$(x_i - \bar{x})^2$} & \textbf{$\hat{y}_i$} & \textbf{$e_i$} & \textbf{$e_i^2$} \\
+\midrule
+0 & 1 & 52 & $-2.5$ & $-9.6667$ & $24.1667$ & $6.25$ & $51.8095$ & $+0.1905$ & $0.0363$ \\
+1 & 2 & 56 & $-1.5$ & $-5.6667$ & $8.5000$ & $2.25$ & $55.7524$ & $+0.2476$ & $0.0613$ \\
+2 & 3 & 59 & $-0.5$ & $-2.6667$ & $1.3333$ & $0.25$ & $59.6952$ & $-0.6952$ & $0.4834$ \\
+3 & 4 & 64 & $+0.5$ & $+2.3333$ & $1.1667$ & $0.25$ & $63.6381$ & $+0.3619$ & $0.1310$ \\
+4 & 5 & 67 & $+1.5$ & $+5.3333$ & $8.0000$ & $2.25$ & $67.5810$ & $-0.5810$ & $0.3375$ \\
+5 & 6 & 72 & $+2.5$ & $+10.3333$ & $25.8333$ & $6.25$ & $71.5238$ & $+0.4762$ & $0.2268$ \\
+\midrule
+\textbf{$\sum$} & \textbf{21} & \textbf{370} & \textbf{0.0} & \textbf{0.0} & \textbf{69.0} & \textbf{17.5} & \textbf{370.0} & \textbf{0.0} & \textbf{1.2762} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Cálculo Analítico Exacto de Parámetros}
+
+Sustituyendo las sumatorias obtenidas en las ecuaciones de optimización:
+
+\subsection{Cálculo de la Pendiente \texorpdfstring{$\hat{\beta}_1$}{beta\_1}}
+\begin{equation}
+\hat{\beta}_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = \frac{69.0}{17.5} = \frac{138}{35} = 3.942857142857143
+\end{equation}
+
+\subsection{Cálculo del Intercepto \texorpdfstring{$\hat{\beta}_0$}{beta\_0}}
+\begin{align}
+\hat{\beta}_0 &= \bar{y} - \hat{\beta}_1 \bar{x} = \frac{185}{3} - \left( \frac{138}{35} \right) \left( \frac{7}{2} \right) \\[0.4em]
+&= \frac{185}{3} - \frac{69}{5} = \frac{925 - 207}{15} = \frac{718}{15} = 47.86666666666667
+\end{align}
+
+De esta manera, la ecuación analítica del modelo ajustado resulta:
+\begin{equation}
+\label{eq:recta_ajustada}
+\hat{y}(x) = 47.866667 + 3.942857 \, x
+\end{equation}
+
+\section{Representación Gráfica del Ajuste y Residuos}
+
+En la Figura \ref{fig:grafica_regresion} se ilustra la recta de regresión obtenida mediante MCO en contraste con las observaciones originales, destacando la magnitud de los residuos individuales $e_i$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.88\linewidth,
+    height=7.2cm,
+    grid=both,
+    grid style={line width=.1pt, draw=gray!20},
+    major grid style={line width=.2pt, draw=gray!40},
+    axis lines=middle,
+    xlabel={\textbf{Variable Independiente} ($X$)},
+    ylabel={\textbf{Variable Dependiente} ($Y$)},
+    xmin=0.5, xmax=6.5,
+    ymin=48, ymax=76,
+    xtick={1, 2, 3, 4, 5, 6},
+    ytick={50, 55, 60, 65, 70, 75},
+    legend pos=north west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, draw=IcdiaRule},
+    axis line style={-stealth, thick, color=IcdiaDark},
+    xlabel style={at={(ticklabel* cs:1)},anchor=north west, color=IcdiaDark},
+    ylabel style={at={(ticklabel* cs:1)},anchor=south west, color=IcdiaDark}
+]
+
+% Recta ajustada
+\addplot[domain=0.8:6.2, samples=100, color=IcdiaDark, line width=1.5pt] {47.8667 + 3.9429*x};
+\addlegendentry{Ajuste MCO: $\hat{y} = 47.867 + 3.943x$}
+
+% Residuos verticales
+\addplot[color=IcdiaOrange, dashed, line width=1pt] coordinates {(1, 52) (1, 51.8095)};
+\addplot[color=IcdiaOrange, dashed, line width=1pt] coordinates {(2, 56) (2, 55.7524)};
+\addplot[color=IcdiaOrange, dashed, line width=1pt] coordinates {(3, 59) (3, 59.6952)};
+\addplot[color=IcdiaOrange, dashed, line width=1pt] coordinates {(4, 64) (4, 63.6381)};
+\addplot[color=IcdiaOrange, dashed, line width=1pt] coordinates {(5, 67) (5, 67.5810)};
+\addplot[color=IcdiaOrange, dashed, line width=1pt] coordinates {(6, 72) (6, 71.5238)};
+
+% Puntos observados
+\addplot[only marks, mark=*, mark size=3pt, mark options={fill=IcdiaAccent, draw=IcdiaDark, line width=1pt}] 
+coordinates {(1, 52) (2, 56) (3, 59) (4, 64) (5, 67) (6, 72)};
+\addlegendentry{Datos observados $(x_i, y_i)$}
+
+% Puntos ajustados
+\addplot[only marks, mark=square*, mark size=2.2pt, mark options={fill=IcdiaOrange, draw=IcdiaDark}] 
+coordinates {(1, 51.8095) (2, 55.7524) (3, 59.6952) (4, 63.6381) (5, 67.5810) (6, 71.5238)};
+\addlegendentry{Predicciones $\hat{y}_i$}
+
+\end{axis}
+\end{tikzpicture}
+\caption{Dispersión bivariada, recta de regresión MCO y vectores de error residual.}
+\label{fig:grafica_regresion}
+\end{figure}
+
+\begin{importante}
+Una propiedad intrínseca fundamental de los estimadores de Mínimos Cuadrados Ordinarios con término independiente es que la suma algebraica de los residuos es idénticamente nula:
+\begin{equation}
+\sum_{i=1}^{N} e_i = \sum_{i=1}^{N} (y_i - \hat{y}_i) = 0
+\end{equation}
+En la Tabla \ref{tab:trazabilidad_completa} se verifica empíricamente: $0.1905 + 0.2476 - 0.6952 + 0.3619 - 0.5810 + 0.4762 = 0.0000$, confirmando la consistencia aritmética de la solución.
+\end{importante}

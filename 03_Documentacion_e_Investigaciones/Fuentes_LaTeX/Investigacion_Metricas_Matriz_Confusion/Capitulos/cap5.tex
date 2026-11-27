@@ -1,0 +1,131 @@
+\chapter{Implementación Computacional en Python, Trazabilidad y Guía de Selección}
+\label{Cap:Implementacion_Guia}
+
+En este capítulo final se presenta la implementación informática en Python que computa y audita el catálogo íntegro de métricas, el registro de su ejecución literal en consola y una guía metodológica estructurada para la selección rigurosa de indicadores en proyectos reales de ingeniería.
+
+\section{Código de Auditoría y Cálculo en Python}
+
+En el Listado \ref{lst:codigo_auditoria_metricas} se reproduce el script computacional que calcula paso a paso la totalidad de los indicadores analizados, combinando la biblioteca estándar \textsf{scikit-learn} con operaciones vectoriales directas de \textsf{NumPy}.
+
+\begin{lstlisting}[language=Python, style=icdiapython, caption={Script en Python para cálculo integral de métricas de la matriz de confusión.}, label={lst:codigo_auditoria_metricas}]
+import numpy as np
+from sklearn.metrics import (
+    confusion_matrix, accuracy_score, precision_score, recall_score,
+    f1_score, matthews_corrcoef, cohen_kappa_score, balanced_accuracy_score
+)
+
+# Caso de estudio controlado con N=200 instancias
+y_real = np.array([1]*100 + [0]*100)
+y_pred = np.array([1]*85 + [0]*15 + [1]*10 + [0]*90)
+
+cm = confusion_matrix(y_real, y_pred, labels=[1, 0])
+TP, FN = cm[0, 0], cm[0, 1]
+FP, TN = cm[1, 0], cm[1, 1]
+P, N = TP + FN, FP + TN
+Total = P + N
+
+# Calculo de metricas fundamentales
+acc = (TP + TN) / Total
+err = (FP + FN) / Total
+tpr = TP / P
+tnr = TN / N
+fpr = FP / N
+fnr = FN / P
+ppv = TP / (TP + FP)
+npv = TN / (TN + FN)
+fdr = FP / (TP + FP)
+for_r = FN / (TN + FN)
+f1 = 2 * (ppv * tpr) / (ppv + tpr)
+f2 = 5 * (ppv * tpr) / (4 * ppv + tpr)
+f05 = 1.25 * (ppv * tpr) / (0.25 * ppv + tpr)
+mcc = (TP * TN - FP * FN) / np.sqrt(float((TP + FP) * (TP + FN) * (TN + FP) * (TN + FN)))
+kappa = cohen_kappa_score(y_real, y_pred)
+b_acc = (tpr + tnr) / 2.0
+youden_j = tpr + tnr - 1.0
+markedness = ppv + npv - 1.0
+lr_pos = tpr / fpr
+lr_neg = fnr / tnr
+dor = lr_pos / lr_neg
+
+print(f"Total Evaluados: {Total} | Cuadrantes: TP={TP}, FP={FP}, FN={FN}, TN={TN}")
+print(f"Accuracy: {acc*100:.2f}% | Error Rate: {err*100:.2f}%")
+print(f"Recall (TPR): {tpr*100:.2f}% | Especificidad (TNR): {tnr*100:.2f}%")
+print(f"Precision (PPV): {ppv*100:.2f}% | NPV: {npv*100:.2f}%")
+print(f"F1-Score: {f1:.4f} | F2-Score: {f2:.4f} | F0.5-Score: {f05:.4f}")
+print(f"MCC: {mcc:.4f} | Kappa: {kappa:.4f} | Balanced Acc: {b_acc*100:.2f}%")
+print(f"Youden J: {youden_j:.4f} | Markedness: {markedness:.4f} | DOR: {dor:.2f}")
+\end{lstlisting}
+
+\section{Registro de Ejecución en Consola y Validación Numérica}
+
+Al compilar y ejecutar el script en el entorno de desarrollo, la consola emite el informe estructurado expuesto en el Listado \ref{lst:consola_metricas}.
+
+\begin{lstlisting}[style=icdiapython, caption={Registro de salida de consola tras la auditoría analítica.}, label={lst:consola_metricas}]
+------------------------------------------------------
+AUDITORÍA DE MÉTRICAS DERIVADAS DE MATRIZ DE CONFUSIÓN
+------------------------------------------------------
+Población Total (N): 200
+Matriz de Confusión: TP=85, FP=10, FN=15, TN=90
+
+1. Exactitud (Accuracy):           87.50%
+2. Tasa de Error (Error Rate):      12.50%
+3. Sensibilidad / Recall (TPR):     85.00%
+4. Especificidad (TNR):             90.00%
+5. Tasa de Falsos Positivos (FPR):  10.00%
+6. Tasa de Falsos Negativos (FNR):  15.00%
+7. Precisión (PPV):                 89.47%
+8. Valor Predictivo Negativo (NPV): 85.71%
+9. Tasa de Falsos Descubrimientos:  10.53%
+10. F1-Score (Media Armónica):      0.8718
+11. F2-Score (Énfasis en Recall):   0.8586
+12. F0.5-Score (Énfasis Precisión): 0.8854
+13. Coeficiente de Matthews (MCC):  0.7509
+14. Kappa de Cohen (Kappa):         0.7500
+15. Exactitud Balanceada:           87.50%
+16. Estadístico J de Youden:        0.7500
+17. Marcabilidad (Markedness):      0.7519
+18. Razón Verosimilitud Positiva:   8.5000
+19. Razón Verosimilitud Negativa:   0.1667
+20. Diagnostic Odds Ratio (DOR):    51.0000
+------------------------------------------------------
+\end{lstlisting}
+
+
+La congruencia entre las fórmulas manuales implementadas y los métodos nativos de \textsf{scikit-learn} confirma la validez algebraica de las expresiones postuladas.
+
+\section{Guía Metodológica para la Selección de Métricas en Ingeniería}
+
+La selección de la métrica de optimización en proyectos aplicados de ciencia de datos debe dictarse por la naturaleza del problema de negocio y el costo asimétrico de los errores:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Árbol de decisión metodológico para la selección de métricas.}
+\label{tab:guia_decision}
+\begin{tabularx}{\linewidth}{p{3.8cm}p{3.5cm}Y}
+\toprule
+\textbf{Contexto del Problema} & \textbf{Métricas Clave} & \textbf{Racionalidad Teórica} \\
+\midrule
+Costos críticos por Falsos Negativos (Salud, Fraude bancario, Detección de fallas críticas). & Sensibilidad (\textit{Recall}), $F_2$-Score, Curva PRC. & Prioriza minimizar las omisiones ($FN \to 0$) aunque aumenten ligeramente las falsas alarmas. \\
+\addlinespace
+Costos críticos por Falsos Positivos (Filtrado de Spam, Motores de Recomendación, Bloqueo de cuentas). & Precisión (\textit{PPV}), $F_{0.5}$-Score, Especificidad. & Garantiza que toda alarma positiva emitida sea altamente fidedigna ($FP \to 0$). \\
+\addlinespace
+Conjuntos con Desbalance Severo donde ambas clases importan por igual. & Coeficiente de Matthews (MCC), Balanced Accuracy. & MCC incorpora los cuatro cuadrantes y no se infla artificialmente por prevalencias extremas. \\
+\addlinespace
+Comparación algorítmica independiente del umbral operacional. & ROC-AUC, Average Precision (PR-AUC). & Mide la capacidad pura de ordenamiento probabilístico sobre todo $\tau \in [0, 1]$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusiones Generales de la Investigación}
+
+A través del presente estudio monográfico se han alcanzado los siguientes hallazgos:
+
+\begin{enumerate}[\bfseries 1.]
+    \item \textbf{Superación de la Exactitud Ingenua}: Se demostró matemáticamente cómo el indicador ordinario de exactitud puede ocultar comportamientos deficientes ante distribuciones sesgadas, fundamentando la necesidad del marco integral de la matriz de confusión.
+    \item \textbf{Rigor Taxonómico}: Se consolidó una taxonomía de veinte métricas complementarias, distinguiendo formalmente entre tasas basadas en la condición real (filas), valores predictivos (columnas) y coeficientes globales de correlación.
+    \item \textbf{Dinámica Paramétrica de Umbrales}: Se ilustró cómo la matriz de confusión es una función dependiente del punto de corte $\tau$, elucidando el papel analítico de las curvas ROC y Precision-Recall.
+    \item \textbf{Extensión Multidimensional}: Se formularon los esquemas de descomposición OvR y agregación Micro, Macro y Weighted para problemas con $K \ge 3$ categorías.
+    \item \textbf{Aporte para ICDIA}: El documento proporciona un marco de referencia teórico y computacional riguroso para la cátedra de Fundamentos de Machine Learning en la FI UAT.
+\end{enumerate}

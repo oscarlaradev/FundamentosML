@@ -1,0 +1,151 @@
+\chapter{Arquitectura del Código y Desglose Línea por Línea}
+\label{Cap:Arquitectura_Codigo}
+
+El script analizado implementa la metodología de Mínimos Cuadrados Ordinarios en lenguaje Python puro, prescindiendo del uso de bibliotecas de cálculo numérico o aprendizaje automático externas como \textsf{NumPy} o \textsf{scikit-learn}. Este enfoque permite comprender con absoluta transparencia el flujo operacional del algoritmo.
+
+\section{Código Fuente Completo}
+
+En el Listado \ref{lst:codigo_regresion} se expone la implementación objeto de esta documentación técnica.
+
+\begin{lstlisting}[language=Python, style=icdiapython, caption={Implementación fundamental de regresión lineal simple y métricas.}, label={lst:codigo_regresion}]
+datosX = [1, 2, 3, 4, 5, 6]
+datosY = [52, 56, 59, 64, 67, 72]
+
+totalDatos = len(datosX)
+
+promX = sum(datosX) / totalDatos
+promY = sum(datosY) / totalDatos
+
+difX = []
+difY = []
+multiplicados = []
+xCuadrado = []
+
+# se crean las columnas que ocupamos para las betas
+for i in range(totalDatos):
+    restaX = datosX[i] - promX
+    difX.append(restaX)
+
+    restaY = datosY[i] - promY
+    difY.append(restaY)
+
+    multiplicados.append(restaX * restaY)
+
+    xCuadrado.append(restaX ** 2)
+
+sumaMulti = sum(multiplicados)
+sumaXCuad = sum(xCuadrado)
+
+bUno = sumaMulti / sumaXCuad
+bCero = promY - (bUno * promX)
+
+yCalculada = []
+losErrores = []
+erroresCuad = []
+
+# se sacan estimaciones y viendo que tanto fallo
+for i in range(totalDatos):
+    yEst = bCero + (bUno * datosX[i])
+    yCalculada.append(yEst)
+
+    falla = datosY[i] - yEst
+    losErrores.append(falla)
+
+    erroresCuad.append(falla ** 2)
+
+sumaFallas = sum(erroresCuad)
+elMse = sumaFallas / totalDatos
+
+elRmse = elMse ** 0.5
+
+print("B1 =", bUno)
+print("B0 =", bCero)
+print("MSE =", elMse)
+print("RMSE =", elRmse)
+\end{lstlisting}
+
+\section{Diccionario de Correspondencia Teórico-Computacional}
+
+Para una interpretación rigurosa, la Tabla \ref{tab:equivalencias_variables} mapea cada variable definida en la implementación con su representación canónica en la teoría estadística.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\caption{Mapeo entre variables de código y notación formal estadística.}
+\label{tab:equivalencias_variables}
+\begin{tabularx}{\linewidth}{llp{2.3cm}Y}
+\toprule
+\textbf{Variable} & \textbf{Tipo} & \textbf{Símbolo} & \textbf{Definición Matemática y Rol} \\
+\midrule
+\texttt{datosX}, \texttt{datosY} & \texttt{list[int]} & $\{x_i\}, \{y_i\}$ & Vectores de entrada ($X$ explicativa, $Y$ respuesta). \\
+\texttt{totalDatos} & \texttt{int} & $N$ & Cardinalidad muestral ($N = 6$). \\
+\texttt{promX}, \texttt{promY} & \texttt{float} & $\bar{x}, \bar{y}$ & Medias aritméticas de $X$ e $Y$. \\
+\texttt{difX}, \texttt{difY} & \texttt{list} & $(x_i - \bar{x}), (y_i - \bar{y})$ & Desviaciones centradas respecto a las medias. \\
+\texttt{multiplicados} & \texttt{list} & $(x_i - \bar{x})(y_i - \bar{y})$ & Productos de desviaciones cruzadas (covarianza). \\
+\texttt{xCuadrado} & \texttt{list} & $(x_i - \bar{x})^2$ & Desviaciones cuadráticas en $X$ (varianza). \\
+\texttt{sumaMulti} & \texttt{float} & $\sum (x_i - \bar{x})(y_i - \bar{y})$ & Numerador del estimador MCO de la pendiente. \\
+\texttt{sumaXCuad} & \texttt{float} & $\sum (x_i - \bar{x})^2$ & Denominador del estimador MCO de la pendiente. \\
+\texttt{bUno} & \texttt{float} & $\hat{\beta}_1$ & Pendiente estimada de la recta de regresión. \\
+\texttt{bCero} & \texttt{float} & $\hat{\beta}_0$ & Intercepto u ordenada al origen estimada. \\
+\texttt{yCalculada} & \texttt{list} & $\{\hat{y}_i\}$ & Predicciones del modelo ($\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i$). \\
+\texttt{losErrores} & \texttt{list} & $\{e_i\}$ & Residuos muestrales ($e_i = y_i - \hat{y}_i$). \\
+\texttt{erroresCuad} & \texttt{list} & $\{e_i^2\}$ & Pérdidas residuales cuadráticas individuales. \\
+\texttt{sumaFallas} & \texttt{float} & $SSR = \sum e_i^2$ & Suma de cuadrados de los residuos. \\
+\texttt{elMse} & \texttt{float} & $MSE$ & Error Cuadrático Medio ($SSR / N$). \\
+\texttt{elRmse} & \texttt{float} & $RMSE$ & Raíz del Error Cuadrático Medio ($\sqrt{MSE}$). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Desglose Operacional por Bloques de Instrucción}
+
+A continuación se detalla la semántica computacional de cada segmento del código:
+
+\subsection{Bloque 1: Carga de Datos y Dimensión Muestral (Líneas 1--4)}
+\begin{itemize}
+    \item \texttt{datosX} y \texttt{datosY}: Se definen como listas indexables homogéneas de dimensión coincidente.
+    \item \texttt{totalDatos = len(datosX)}: Extrae la cardinalidad $N=6$. En este diseño se asume implícitamente que $\text{len}(\texttt{datosX}) = \text{len}(\texttt{datosY})$.
+\end{itemize}
+
+\subsection{Bloque 2: Cálculo de Medias Muestrales (Líneas 6--7)}
+\begin{itemize}
+    \item \texttt{promX} y \texttt{promY}: Utilizan las funciones nativas \texttt{sum()} y el operador de división \texttt{/} de punto flotante en Python, determinando los centroides $\bar{x} = 21/6 = 3.5$ y $\bar{y} = 370/6 \approx 61.6667$.
+\end{itemize}
+
+\subsection{Bloque 3: Centrado y Desviaciones Cuadráticas (Líneas 9--24)}
+\begin{itemize}
+    \item Se inicializan 4 listas vacías (\texttt{difX}, \texttt{difY}, \texttt{multiplicados}, \texttt{xCuadrado}).
+    \item Un ciclo iterativo \texttt{for i in range(totalDatos)} computa para cada observación:
+    \begin{enumerate}
+        \item La distancia respecto a la media: $\Delta x_i = x_i - \bar{x}$ y $\Delta y_i = y_i - \bar{y}$.
+        \item El producto de desviaciones cruzadas: $\Delta x_i \cdot \Delta y_i$.
+        \item El cuadrado de la distancia en $X$: $(\Delta x_i)^2$.
+    \end{enumerate}
+    \item Las funciones \texttt{sum(multiplicados)} y \texttt{sum(xCuadrado)} agregan los valores correspondientes al numerador y denominador de la pendiente.
+\end{itemize}
+
+\subsection{Bloque 4: Estimación de Parámetros \texorpdfstring{$\hat{\beta}_1$ y $\hat{\beta}_0$}{bUno y bCero} (Líneas 26--28)}
+\begin{itemize}
+    \item \texttt{bUno = sumaMulti / sumaXCuad}: Aplica de forma directa la Ecuación \eqref{eq:formula_b1}.
+    \item \texttt{bCero = promY - (bUno * promX)}: Aplica la Ecuación \eqref{eq:formula_b0}, forzando que la recta de regresión pase exactamente por el centroide muestral $(\bar{x}, \bar{y})$.
+\end{itemize}
+
+\subsection{Bloque 5: Inferencia y Cuantificación de Residuos (Líneas 30--41)}
+\begin{itemize}
+    \item Se inicializan listas de acumulación de inferencias y métricas.
+    \item En el segundo bucle \texttt{for}, para cada $x_i$, se evalúa la función lineal aprendida $\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i$.
+    \item Se determina la desviación residual individual $e_i = y_i - \hat{y}_i$ y su valor elevado al cuadrado $e_i^2 = (y_i - \hat{y}_i)^2$.
+\end{itemize}
+
+\subsection{Bloque 6: Evaluación de Métricas de Pérdida (Líneas 43--46)}
+\begin{itemize}
+    \item \texttt{sumaFallas = sum(erroresCuad)}: Calcula la Suma de Cuadrados de los Residuos ($SSR$).
+    \item \texttt{elMse = sumaFallas / totalDatos}: Normaliza la pérdida por el total de instancias $N$, obteniendo el $MSE$.
+    \item \texttt{elRmse = elMse ** 0.5}: Obtiene la desviación típica residual en las dimensiones nativas de $Y$.
+\end{itemize}
+
+\subsection{Bloque 7: Despliegue de Resultados (Líneas 48--52)}
+\begin{itemize}
+    \item Mediante llamadas directas a \texttt{print()}, el script emite los valores numéricos calculados hacia la consola estándar de ejecución.
+\end{itemize}

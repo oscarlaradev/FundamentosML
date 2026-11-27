@@ -1,0 +1,72 @@
+\chapter{Ejecución Terminal, Matriz de Probabilidades y Discusión}
+\label{Cap:Resultados_Discusion}
+
+En este capítulo se presenta el registro literal emitido por el intérprete de Python, la matriz comparativa de resultados y un análisis crítico sobre la regularización y la complejidad del algoritmo.
+
+\section{Captura y Registro de la Ejecución}
+
+Al ejecutar el script en el entorno de desarrollo:
+\begin{verbatim}
+$ python3 regresion_logistica.py
+\end{verbatim}
+la consola genera la salida expuesta en el Listado \ref{lst:salida_consola_logistica}.
+
+\begin{lstlisting}[style=icdiapython, caption={Salida en consola de la ejecución del script.}, label={lst:salida_consola_logistica}]
+Coeficientes: [[1.16979937]]
+Intercepto: [-5.26410791]
+prediccion 4.5 [0]
+probabilidad 4.5 [[0.50000269 0.49999731]]
+prediccion 5 [1]
+probabilidad 5 [[0.35780843 0.64219157]]
+prediccion 6 [1]
+probabilidad 6 [[0.14745684 0.85254316]]
+prediccion 7 [1]
+probabilidad 7 [[0.05095624 0.94904376]]
+\end{lstlisting}
+
+\section{Matriz Comparativa de Inferencias}
+
+En la Tabla \ref{tab:matriz_resultados} se integran las magnitudes algebraicas, probabilísticas y categóricas para los cuatro puntos consultados.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Consolidado de inferencias, distribución probabilística y certeza.}
+\label{tab:matriz_resultados}
+\begin{tabular}{ccccccc}
+\toprule
+\textbf{Instancia $x$} & \textbf{Logit $z(x)$} & \textbf{$P(Y=0 \mid x)$} & \textbf{$P(Y=1 \mid x)$} & \textbf{Clase $\hat{y}$} & \textbf{Certeza} & \textbf{Diagnóstico} \\
+\midrule
+$4.5$ & $-0.000011$ & $50.0003\%$ & $49.9997\%$ & \textbf{0} & $50.00\%$ & Frontera crítica (Máxima entropía) \\
+$5.0$ & $+0.584889$ & $35.7808\%$ & $64.2192\%$ & \textbf{1} & $64.22\%$ & Transición positiva incipiente \\
+$6.0$ & $+1.754688$ & $14.7457\%$ & $85.2543\%$ & \textbf{1} & $85.25\%$ & Clasificación confiable \\
+$7.0$ & $+2.924488$ & $5.0956\%$  & $94.9044\%$ & \textbf{1} & $94.90\%$ & Alta certidumbre (Zona asintótica) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discusión Crítica: Separabilidad Lineal y Regularización \texorpdfstring{$L_2$}{L2}}
+
+Un aspecto crucial de la teoría de Machine Learning observable en este código es el efecto del hiperparámetro $C$:
+\begin{itemize}
+    \item Los datos de entrenamiento son \textbf{linealmente separables en 1D}: todos los $x \le 4$ pertenecen a la clase $0$ y todos los $x \ge 5$ a la clase $1$.
+    \item En ausencia de regularización ($C \to \infty$), el estimador MLE diverge teóricamente: $w \to \infty$ y $b \to -\infty$, convirtiendo la curva sigmoide suave en una función escalón discontinua de Heaviside.
+    \item La penalización de norma $\ell_2$ impuesta por \textsf{scikit-learn} ($C=1.0$) restringe la magnitud de $\|w\|_2^2$, garantizando coeficientes finitos ($w_1 = 1.1698$) y produciendo transiciones de probabilidad calibradas y robustas frente al sobreajuste (\textit{overfitting}).
+\end{itemize}
+
+\section{Análisis de Complejidad Computacional}
+
+\subsection{Fase de Entrenamiento (Ajuste)}
+El algoritmo emplea el solver \textsf{lbfgs} (Limited-memory Broyden-Fletcher-Goldfarb-Shanno), el cual aproxima la matriz Hessiana inversa en cada iteración:
+\begin{equation}
+T_{\text{train}} = \mathcal{O}(I \cdot N \cdot d)
+\end{equation}
+donde $I$ es el número de iteraciones hasta la convergencia ($I \le 100$), $N=8$ es el número de ejemplos y $d=1$ es la dimensionalidad del vector de atributos. Dado el tamaño reducido del dataset, el cómputo se realiza en milisegundos.
+
+\subsection{Fase de Inferencia (Predicción)}
+Para clasificar una nueva muestra $\mathbf{x}_{\text{test}}$, el costo computacional involucra el producto punto y la evaluación escalar de la sigmoide:
+\begin{equation}
+T_{\text{inferencia}} = \mathcal{O}(d) = \mathcal{O}(1)
+\end{equation}
+lo que demuestra la extrema eficiencia en tiempo de inferencia propia de los modelos paramétricos lineales.

@@ -1,0 +1,117 @@
+\chapter{Generalización a Problemas Multiclase y Esquemas de Agregación}
+\label{Cap:Multiclase_Agregacion}
+
+En la práctica habitual de la ciencia de datos e inteligencia artificial, una proporción considerable de los problemas involucra espacios de decisión politómicos o de múltiples categorías ($K \ge 3$) \parencite{Sokolova2009}. En este capítulo se analiza la extensión algebraica de la matriz de confusión a dimensiones $K \times K$ y las tres estrategias de agregación formal (Micro, Macro y Weighted).
+
+\section{Estructura de la Matriz de Confusión \texorpdfstring{$K \times K$}{K x K}}
+
+Sea $\mathcal{Y} = \{1, 2, \dots, K\}$ el conjunto discreto de $K$ clases mutuamente excluyentes. La matriz de confusión generalizada $\mathbf{C} \in \mathbb{N}_0^{K \times K}$ adopta la forma:
+\begin{equation}
+\mathbf{C} = \begin{pmatrix}
+C_{11} & C_{12} & \cdots & C_{1K} \\
+C_{21} & C_{22} & \cdots & C_{2K} \\
+\vdots & \vdots & \ddots & \vdots \\
+C_{K1} & C_{K2} & \cdots & C_{KK}
+\end{pmatrix}
+\end{equation}
+donde $C_{ij}$ denota el conteo de ejemplos cuya clase verdadera es $i$ pero fueron predichos como clase $j$.
+
+\begin{itemize}
+    \item \textbf{Diagonal Principal ($C_{ii}$)}: Alberga los aciertos estrictos para cada categoría. La suma diagonal corresponde a la traza de la matriz $\operatorname{Tr}(\mathbf{C}) = \sum_{i=1}^K C_{ii}$.
+    \item \textbf{Elementos Extradiagonales ($C_{ij}, i \neq j$)}: Registran la tipología exacta de los errores cometidos, permitiendo diagnosticar pares de clases semánticamente ambiguas para el modelo.
+\end{itemize}
+
+La exactitud multiclase global se reduce a la proporción de la traza sobre la suma total de elementos:
+\begin{equation}
+\label{eq:accuracy_multi}
+\text{Accuracy}_{\text{global}} = \frac{\sum_{i=1}^K C_{ii}}{\sum_{i=1}^K \sum_{j=1}^K C_{ij}} = \frac{\operatorname{Tr}(\mathbf{C})}{\text{Total}}
+\end{equation}
+
+\section{Descomposición \textit{One-vs-Rest} (OvR) en Matrices Binarias}
+
+Para aplicar las métricas de precisión, exhaustividad y $F_1$-score en problemas multiclase, cada categoría $c \in \{1, \dots, K\}$ se aísla conceptualmente como la clase positiva frente al resto de las $K-1$ categorías agrupadas como la clase negativa (\textit{One-vs-Rest}) \parencite{Pedregosa2011}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.76\linewidth]{fig_matriz_multiclase.png}
+\caption{Matriz de confusión multiclase ($3 \times 3$) aplicada al diagnóstico empresarial (Estable, Crecimiento, Quiebra) ilustrando aciertos diagonales y desaciertos específicos.}
+\label{fig:matriz_multiclase}
+\end{figure}
+
+Para una clase focal $c$, los cuatro cuadrantes se extraen como sumas vectoriales:
+\begin{equation}
+\label{eq:ovr_cuadrantes}
+\begin{aligned}
+TP_c &= C_{cc} \\
+FP_c &= \sum_{i \neq c} C_{ic} \quad \text{(Suma de la columna $c$ sin la diagonal)} \\
+FN_c &= \sum_{j \neq c} C_{cj} \quad \text{(Suma de la fila $c$ sin la diagonal)} \\
+TN_c &= \text{Total} - (TP_c + FP_c + FN_c)
+\end{aligned}
+\end{equation}
+
+\begin{align}
+\text{Precision}_c &= \frac{TP_c}{TP_c + FP_c}, \quad \text{Recall}_c = \frac{TP_c}{TP_c + FN_c} \\[0.3em]
+F_{1, c} &= \frac{2 \cdot \text{Precision}_c \cdot \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}
+\end{align}
+
+\section{Esquemas de Agregación Global}
+
+Dado que se obtienen $K$ valores de precisión, $K$ de recall y $K$ de $F_1$, es indispensable utilizar esquemas matemáticos rigurosos de síntesis global:
+
+\subsection{1. Macro-Promedio (\textit{Macro-Averaging})}
+Calcula la media aritmética no ponderada de las métricas individuales evaluadas en cada clase:
+\begin{equation}
+\text{Macro-Precision} = \frac{1}{K} \sum_{c=1}^K \text{Precision}_c, \qquad \text{Macro-Recall} = \frac{1}{K} \sum_{c=1}^K \text{Recall}_c
+\end{equation}
+\begin{equation}
+\text{Macro-}F_1 = \frac{1}{K} \sum_{c=1}^K F_{1, c}
+\end{equation}
+\textbf{Propiedad clave:} Asigna el mismo peso ($1/K$) a cada clase independientemente de cuántas instancias posea. Es la métrica idónea cuando todas las categorías poseen el mismo valor estratégico o cuando se desea auditar la calidad en clases minoritarias.
+
+\subsection{2. Micro-Promedio (\textit{Micro-Averaging})}
+Suma de manera global los verdaderos positivos, falsos positivos y falsos negativos a lo largo de las $K$ categorías antes de computar las razones:
+\begin{align}
+\text{Micro-Precision} &= \frac{\sum_{c=1}^K TP_c}{\sum_{c=1}^K (TP_c + FP_c)} \\[0.3em]
+\text{Micro-Recall} &= \frac{\sum_{c=1}^K TP_c}{\sum_{c=1}^K (TP_c + FN_c)}
+\end{align}
+
+
+\begin{importante}[title=Identidad Matemática de la Micro-Agregación]
+En problemas multiclase unietiqueta disjuntos, cada clasificación errónea es simultáneamente un falso positivo para una categoría y un falso negativo para otra. En consecuencia:
+\begin{equation}
+\sum_{c=1}^K FP_c = \sum_{c=1}^K FN_c = \text{Total} - \operatorname{Tr}(\mathbf{C})
+\end{equation}
+Por ende, se cumple de manera idéntica que:
+\begin{equation}
+\text{Micro-Precision} = \text{Micro-Recall} = \text{Micro-}F_1 = \text{Accuracy}
+\end{equation}
+Esta identidad demuestra que el micro-promedio está fuertemente dominado por las clases mayoritarias.
+\end{importante}
+
+\subsection{3. Promedio Ponderado (\textit{Weighted-Averaging})}
+Pondera la contribución de cada categoría por su soporte o prevalencia real en el conjunto de prueba $w_c = N_c / \text{Total}$:
+\begin{equation}
+\text{Weighted-}F_1 = \sum_{c=1}^K w_c \cdot F_{1, c} = \sum_{c=1}^K \left( \frac{TP_c + FN_c}{\text{Total}} \right) \cdot F_{1, c}
+\end{equation}
+Resulta útil para simular el costo esperado de operación en entornos productivos donde se desea reflejar la frecuencia natural de ocurrencia de cada evento.
+
+\section{Comparativa entre los Métodos de Agregación}
+
+En la Tabla \ref{tab:comparativa_agregaciones} se sintetiza el criterio de selección entre los tres esquemas de agregación multiclase.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Contraste funcional entre los esquemas de agregación multiclase.}
+\label{tab:comparativa_agregaciones}
+\begin{tabularx}{\linewidth}{p{3.2cm}YY}
+\toprule
+\textbf{Estrategia} & \textbf{Sensibilidad al Desbalance} & \textbf{Caso de Aplicación Recomendado} \\
+\midrule
+Macro-Averaging & Muy alta (pondera clases raras igual que mayoritarias). & Detección de minorías críticas, robótica médica, equidad algorítmica. \\
+Micro-Averaging & Baja (refleja la exactitud global dominada por mayorías). & Clasificación balanceada, pruebas rápidas de sanidad del modelo. \\
+Weighted-Averaging & Moderada (pondera según soporte muestral $w_c$). & Simulación financiera de impacto económico agregado. \\
+\bottomrule
+\end{tabularx}
+\end{table}

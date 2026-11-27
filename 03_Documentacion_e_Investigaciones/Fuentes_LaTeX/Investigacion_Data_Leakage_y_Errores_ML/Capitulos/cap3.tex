@@ -1,0 +1,135 @@
+\chapter[Métricas de Error (MAE, MSE, RMSE, MASE)]{Métricas Cuantitativas de Error: MAE, MSE, RMSE, MAPE y MASE}
+
+La selección de la métrica o función de pérdida determina no solo cómo se evalúa un modelo de regresión o pronóstico, sino qué propiedad estadística de la distribución condicional $Y \mid X$ aprende el algoritmo al entrenarse \parencite{bishop2006pattern, hyndman2006another}. Un mismo modelo puede parecer satisfactorio bajo una métrica lineal e inaceptable bajo una métrica cuadrática si existen errores atípicos aislados o sesgos instrumentales sistemáticos.
+
+\begin{nota}[title={Nomenclatura de Errores: MSE, MAE, MASE y MSA}]
+En la práctica académica y profesional de \emph{Fundamentos de Machine Learning}, la evaluación cuantitativa del error suele aludir simultáneamente a dos niveles complementarios ---a menudo abreviados con siglas fonéticamente próximas:
+\begin{itemize}
+    \item \textbf{Métricas estadísticas de residuo predictivo:} \textbf{MSE} (\emph{Mean Squared Error}), \textbf{MAE} (\emph{Mean Absolute Error}), \textbf{RMSE} (\emph{Root Mean Squared Error}), \textbf{MAPE} (\emph{Mean Absolute Percentage Error}) y \textbf{MASE} (\emph{Mean Absolute Scaled Error}).
+    \item \textbf{Errores del proceso metrológico de datos --- MSA:} \emph{Measurement System Analysis} (Análisis del Sistema de Medición), abordado exhaustivamente en el Capítulo 4.
+\end{itemize}
+Integrar ambas familias garantiza una comprensión completa desde el algoritmo hasta el sensor físico que captura los datos.
+\end{nota}
+
+\section{Formulación Matemática y Propiedades Analíticas}
+
+Sea $\{y_i\}_{i=1}^{n}$ el vector de valores reales observados, $\{\hat{y}_i\}_{i=1}^{n}$ el vector de predicciones generadas por el modelo y $e_i = \hat{y}_i - y_i$ el residuo o error individual en la $i$-ésima instancia. Las métricas cardinales se definen formalmente como sigue \parencite{hyndman2006another, geron2022hands}:
+
+\begin{enumerate}
+    \item \textbf{Error Absoluto Medio (MAE -- Norma $L_1$):}
+    \begin{equation}
+        \text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |e_i| = \frac{1}{n} \sum_{i=1}^{n} |\hat{y}_i - y_i|
+    \end{equation}
+    Asigna exactamente el mismo peso marginal a cada unidad de error, conserva las dimensiones físicas de $Y$ y su minimizador poblacional es la \textbf{mediana condicional} $\text{Med}(Y \mid X)$, lo que confiere alta robustez frente a valores atípicos (\emph{outliers}). Su única desventaja analítica radica en que $|e|$ no es diferenciable en $e = 0$, requiriendo subgradientes durante el descenso de gradiente \parencite{willmott2005advantages}.
+
+    \item \textbf{Error Cuadrático Medio (MSE -- Norma $L_2$ al cuadrado):}
+    \begin{equation}
+        \text{MSE} = \frac{1}{n} \sum_{i=1}^{n} e_i^2 = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2
+    \end{equation}
+    Es estrictamente convexa, infinitamente diferenciable ($\partial \text{MSE}/\partial \hat{y}_i = \frac{2}{n}(\hat{y}_i - y_i)$) y converge a la \textbf{esperanza condicional} $\mathbb{E}[Y \mid X]$. No obstante, eleva los errores al cuadrado: altera las unidades originales (por ejemplo, de voltios a $\text{V}^2$ o de pesos a $\text{MXN}^2$) y penaliza cuadráticamente cualquier error extremo \parencite{chai2014root}.
+
+    \item \textbf{Raíz del Error Cuadrático Medio (RMSE):}
+    \begin{equation}
+        \text{RMSE} = \sqrt{\text{MSE}} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2}
+    \end{equation}
+    Restituye la métrica a la escala física nativa de $Y$ conservando la sensibilidad cuadrática a desvíos severos. Por la desigualdad de Jensen y Cauchy--Schwarz, se cumple invariablemente que:
+    \begin{equation}
+        \text{MAE} \le \text{RMSE} \le \sqrt{n}\,\text{MAE}
+    \end{equation}
+    La razón adimensional $\text{RMSE} / \text{MAE}$ constituye una herramienta diagnóstica inmediata: si $\text{RMSE} / \text{MAE} \approx 1.0$, todos los errores poseen magnitud homogénea; si $\text{RMSE} / \text{MAE} \gg 1.25$, existen errores graves concentrados en un subconjunto reducido de observaciones \parencite{chai2014root}.
+
+    \item \textbf{Error de Sesgo Medio (MBE -- \textit{Mean Bias Error}):}
+    \begin{equation}
+        \text{MBE} = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)
+    \end{equation}
+    Mantiene el signo algebraico para detectar si el modelo sobreestima ($\text{MBE} > 0$) o subestima ($\text{MBE} < 0$) sistemáticamente la variable real, aunque no mide precisión global porque errores positivos y negativos se cancelan entre sí.
+
+    \item \textbf{Error Porcentual Absoluto Medio (MAPE) y Logarítmico (MSLE):}
+    \begin{gather}
+        \text{MAPE} = \frac{100\%}{n} \sum_{i=1}^{n} \left|\frac{y_i - \hat{y}_i}{y_i}\right| \\
+        \text{MSLE} = \frac{1}{n} \sum_{i=1}^{n} \Big(\ln(1 + y_i) - \ln(1 + \hat{y}_i)\Big)^2
+    \end{gather}
+    El MAPE permite interpretar el error en porcentaje independientemente de la escala, pero diverge cuando $y_i \to 0$ y penaliza asimétricamente la sobreestimación frente a la subestimación \parencite{hyndman2006another}. El MSLE penaliza errores relativos proporcionales y resulta apropiado en variables con crecimiento exponencial no negativo.
+
+    \item \textbf{Error Absoluto Medio Escalado (MASE -- \textit{Mean Absolute Scaled Error}):}
+    Propuesto por \textcite{hyndman2006another} para series temporales y pronósticos comparables entre escalas heterogéneas, normaliza el MAE del modelo respecto al MAE de un predictor ingenuo de paso anterior (\emph{naïve walk}):
+    \begin{equation}
+        \text{MASE} = \frac{\text{MAE}}{\frac{1}{n-1}\sum_{t=2}^{n} |y_t - y_{t-1}|}
+    \end{equation}
+    Un valor $\text{MASE} < 1$ certifica que el modelo supera al pronóstico ingenuo de referencia; un $\text{MASE} > 1$ evidencia que el modelo rinde peor que simplemente repetir la última observación conocida.
+
+    \item \textbf{Pérdida de Huber ($L_\delta$):} Combina suavidad cuadrática cerca del origen con robustez lineal en las colas para residuos grandes más allá de un umbral $\delta > 0$:
+    \begin{equation}
+        L_\delta(e) =
+        \begin{cases}
+            \dfrac{1}{2} e^2 & \text{si } |e| \le \delta, \\[6pt]
+            \delta \left(|e| - \dfrac{1}{2}\delta\right) & \text{si } |e| > \delta.
+        \end{cases}
+    \end{equation}
+\end{enumerate}
+
+\section{Comparación Geométrica de Funciones de Pérdida}
+
+La Figura~\ref{fig:funciones_perdida} contrasta gráficamente el crecimiento de la penalización asignada por MSE ($e^2$), MAE ($|e|$) y Huber ($\delta = 1.5$) conforme crece el residuo $e \in [-4, 4]$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.88\textwidth,
+    height=5.8cm,
+    xlabel={Residuo individual $e = \hat{y} - y$},
+    ylabel={Penalización $L(e)$},
+    xmin=-4, xmax=4,
+    ymin=0, ymax=12,
+    grid=both,
+    grid style={IcdiaRule!45, dashed},
+    legend style={at={(0.5,0.97)}, anchor=north, draw=IcdiaRule, fill=white, font=\scriptsize},
+    tick label style={font=\footnotesize},
+    label style={font=\small\bfseries, color=IcdiaDark},
+    domain=-4:4,
+    samples=161
+]
+\addplot[color=IcdiaRed, line width=1.6pt] {x^2};
+\addlegendentry{Cuadrática (MSE): $L(e)=e^2$ (castigo cuadrático a \emph{outliers})}
+
+\addplot[color=IcdiaTeal, line width=1.5pt, dashed] {abs(x)};
+\addlegendentry{Absoluta (MAE): $L(e)=|e|$ (lineal, no suave en $e=0$)}
+
+\addplot[color=IcdiaDark, line width=1.5pt] {abs(x) <= 1.5 ? 0.5*x^2 : 1.5*(abs(x)-0.75)};
+\addlegendentry{Huber ($\delta=1.5$): suave en $0$ y robusta en colas}
+\end{axis}
+\end{tikzpicture}
+\caption{Crecimiento de la pérdida frente a residuos extremos: a partir de $|e|=3$, el MSE crece con pendiente $6$ mientras MAE y Huber mantienen pendiente acotada.}
+\label{fig:funciones_perdida}
+\end{figure}
+
+\section{Demostración Numérica del Comportamiento ante \textit{Outliers} y Sesgo}
+
+En el \textbf{Experimento 2} de \texttt{simulacion\_leakage\_errores.py}, se evaluaron tres perfiles distintos sobre una misma serie de referencia de $n=10$ mediciones ($y \in [20, 36]$): (1) errores aleatorios pequeños y uniformes, (2) exactamente los mismos errores alterados por un único \emph{outlier} de $+18$ unidades en la observación 8, y (3) un sesgo instrumental constante de $+3.0$ unidades en todas las lecturas. Los resultados exactos aparecen en la Tabla~\ref{tab:comparacion_metricas_exp2}.
+
+\begin{table}[!ht]
+\centering
+\caption{Sensibilidad verificada de MAE, MSE, RMSE, MAPE, MBE y MASE (Experimento 2).}
+\label{tab:comparacion_metricas_exp2}
+\small
+\begin{tabularx}{\textwidth}{@{}Y r r r r r r r@{}}
+\toprule
+\textbf{Escenario de Error} & \textbf{MAE} & \textbf{MSE} & \textbf{RMSE} & $\frac{\text{RMSE}}{\text{MAE}}$ & \textbf{MAPE} & \textbf{MBE} & \textbf{MASE} \\
+\midrule
+Errores uniformes pequeños & $0.740$ & $0.564$ & $0.751$ & $1.015$ & $2.67\%$ & $-0.140$ & $0.333$ \\
+Un único \emph{outlier} ($+18\;\text{u.}$) & $2.480$ & $32.928$ & $5.738$ & $2.314$ & $7.94\%$ & $+1.720$ & $1.116$ \\
+Sesgo instrumental ($+3\;\text{u.}$) & $3.000$ & $9.000$ & $3.000$ & $1.000$ & $11.02\%$ & $+3.000$ & $1.350$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{ejemplo}[title={Lectura Técnica de la Tabla~\ref{tab:comparacion_metricas_exp2}}]
+Al introducir un único valor atípico de $+18$ unidades:
+\begin{itemize}
+    \item El \textbf{MAE} aumenta en un factor de $2.480 / 0.740 = \mathbf{3.35\times}$.
+    \item El \textbf{MSE} se dispara en un factor de $32.928 / 0.564 = \mathbf{58.38\times}$ y el \textbf{RMSE} se multiplica por $7.64\times$.
+    \item La razón diagnóstica $\text{RMSE}/\text{MAE}$ salta de $1.015$ a $\mathbf{2.314}$, alertando de inmediato al analista de que el deterioro proviene de un fallo puntual extremo y no de un desajuste uniforme.
+    \item Por el contrario, ante un desplazamiento sistemático constante de $+3.0$ unidades, $\text{RMSE} = \text{MAE} = \text{MBE} = 3.000$ ($\text{RMSE}/\text{MAE} = 1.000$), delatando un error de calibración puro (sesgo) corregible con un desplazamiento aditivo.
+\end{itemize}
+\end{ejemplo}

@@ -1,0 +1,37 @@
+\chapter{Fundamentación Teórica de Outliers y Cuartiles}
+\label{Cap:Teoria_Outliers}
+
+En Ciencia de Datos y Machine Learning, un valor atípico u \textit{outlier} es una observación que se desvía significativamente del resto de los datos de la muestra, generando sospecha de haber sido producida por un mecanismo distinto, una anomalía extrema real o un error de medición/captura \parencite{Han2011}.
+
+\section{Impacto de los Outliers en el Aprendizaje Automático}
+
+La presencia de valores atípicos no tratados afecta severamente tanto al análisis estadístico como a los modelos predictivos \parencite{Geron2022}:
+\begin{itemize}
+    \item \textbf{Distorsión de parámetros:} La media aritmética ($\mu$) y la desviación estándar ($\sigma$) carecen de robustez ante extremos, desplazando los centros de escala.
+    \item \textbf{Afectación en Regresión Lineal:} Dado que Mínimos Cuadrados Ordinarios minimiza residuos cuadráticos $(y_i - \hat{y}_i)^2$, un único \textit{outlier} ejerce una palanca desproporcionada sobre la pendiente.
+    \item \textbf{Compresión de escalas:} En normalización Min-Max, un máximo extremo comprime el $99\%$ restante de los datos en un intervalo diminuto cercano a cero.
+\end{itemize}
+
+\section{Cuartiles y Rango Intercuartílico (IQR)}
+
+\begin{definicion}[title={\(\blacktriangleright\)\ Cuartiles y Mediana}]
+Dada una muestra ordenada $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, los \textbf{cuartiles} dividen el conjunto en cuatro segmentos de igual frecuencia aproximada \parencite{Tukey1977}:
+\begin{itemize}
+    \item \textbf{Primer cuartil ($Q_1$):} Percentil 25; deja por debajo el $25\%$ de las observaciones.
+    \item \textbf{Segundo cuartil ($Q_2$):} Percentil 50 o mediana; divide la muestra en dos mitades iguales.
+    \item \textbf{Tercer cuartil ($Q_3$):} Percentil 75; deja por debajo el $75\%$ de los datos.
+\end{itemize}
+\end{definicion}
+
+A partir de $Q_1$ y $Q_3$ se define el \textbf{Rango Intercuartílico} ($IQR$), una medida de dispersión robusta frente a valores extremos:
+\begin{equation}
+    IQR = Q_3 - Q_1
+\end{equation}
+
+\section{Criterio de las Vallas de Tukey}
+
+Propuesto por John Tukey para la construcción de diagramas de caja (\textit{boxplots}), este criterio establece los límites inferior ($L_{\inf}$) y superior ($L_{\sup}$) de normalidad estadística \parencite{Tukey1977}:
+\begin{equation}
+    L_{\inf} = Q_1 - 1.5 \cdot IQR, \qquad L_{\sup} = Q_3 + 1.5 \cdot IQR
+\end{equation}
+Cualquier observación $x_i < L_{\inf}$ o $x_i > L_{\sup}$ se clasifica como \textbf{outlier moderado} (y si excede $3.0 \cdot IQR$, como \textbf{outlier extremo}).

@@ -1,0 +1,122 @@
+\chapter{Fundamentación Teórica y Formulación Matemática de los Modelos}
+\label{Cap:Fundamentacion_Modelos}
+
+En este capítulo se establece el soporte algebraico, estadístico y de optimización de los dos algoritmos de clasificación supervisada implementados: el clasificador no paramétrico \textbf{K-Nearest Neighbors (KNN)} y el modelo paramétrico de \textbf{Regresión Logística}. Asimismo, se formaliza la formulación matemática de las métricas de eficiencia.
+
+\section{Clasificador K-Nearest Neighbors (KNN)}
+
+El algoritmo de los $k$-Vecinos Más Cercanos (\textit{K-Nearest Neighbors}) propuesto originalmente por \textcite{Cover1967} es un método de aprendizaje no paramétrico y basado en instancias (\textit{lazy learner}). No asume una forma funcional explícita previa sobre la densidad de los datos ni computa una fase de entrenamiento analítico propiamente dicha; en su lugar, preserva la totalidad de los datos de entrenamiento en memoria y difiere la computación a la fase de consulta \parencite{Hastie2009}.
+
+\subsection{Definición del Espacio Métrico y Función de Distancia}
+Dado el vector de consulta $\mathbf{x} = [x_1, x_2, x_3, x_4]^T$ y una muestra de entrenamiento $\mathbf{x}_i \in \mathbb{R}^4$, la proximidad topológica se evalúa mediante la métrica euclidiana ($\ell_2$), caso particular de la distancia de Minkowski con orden $p=2$:
+\begin{equation}
+\label{eq:distancia_euclidiana}
+d(\mathbf{x}, \mathbf{x}_i) = \|\mathbf{x} - \mathbf{x}_i\|_2 = \sqrt{\sum_{j=1}^{4} (x_j - x_{ij})^2}
+\end{equation}
+
+\subsection{Inducción de Vecindarios y Regla de Votación Mayoritaria}
+Sea $\mathcal{N}_k(\mathbf{x}) \subset \mathcal{D}_{\text{train}}$ el subconjunto formado por las $k$ observaciones que minimizan la distancia $d(\mathbf{x}, \mathbf{x}_i)$. La estimación de la probabilidad a posteriori de que la instancia pertenezca a la clase $c \in \{\texttt{Exitoso}, \texttt{Fracaso}\}$ se aproxima como la frecuencia relativa local:
+\begin{equation}
+P(Y = c \mid \mathbf{x}) = \frac{1}{k} \sum_{i \in \mathcal{N}_k(\mathbf{x})} \mathbb{I}(y_i = c)
+\end{equation}
+donde $\mathbb{I}(\cdot)$ denota la función indicatriz de predicado. La decisión final adopta la regla del voto mayoritario:
+\begin{equation}
+\hat{y}_{\text{KNN}} = \arg\max_{c} \sum_{i \in \mathcal{N}_k(\mathbf{x})} \mathbb{I}(y_i = c)
+\end{equation}
+
+\begin{procedimiento}[title=Configuración Hiperparamétrica de KNN]
+Para evitar empates estocásticos en problemas de clasificación binaria con dos clases equiprobables, se selecciona convencionalmente un valor impar de vecinos. En el presente proyecto se fijó $k = 5$. Esta elección provee suficiente suavizado para amortiguar el impacto del ruido y valores atípicos sin perder resolución en los límites de frontera \parencite{Bishop2006}.
+\end{procedimiento}
+
+\section{Regresión Logística Binaria}
+
+A diferencia de KNN, la regresión logística es un clasificador lineal paramétrico discriminativo perteneciente a la familia de modelos lineales generalizados (\textit{Generalized Linear Models}) \parencite{Hosmer2013}. En lugar de calcular distancias sobre puntos en memoria, estima explícitamente un hiperplano de coeficientes ponderados que mapea las características a una distribución de Bernoulli condicional.
+
+\subsection{El Hiperplano Lineal (Logit) y la Función Sigmoide}
+Para una instancia $\mathbf{x} \in \mathbb{R}^4$, la combinación lineal de los atributos y el intercepto de sesgo se define como:
+\begin{equation}
+z(\mathbf{x}) = \mathbf{w}^T \mathbf{x} + b = w_1 x_1 + w_2 x_2 + w_3 x_3 + w_4 x_4 + b
+\end{equation}
+donde $\mathbf{w} = [w_1, w_2, w_3, w_4]^T \in \mathbb{R}^4$ es el vector de pesos aprendidos y $b \in \mathbb{R}$ es el término independiente.
+
+Dado que $z \in (-\infty, \infty)$ no puede interpretarse directamente como una medida de probabilidad, se aplica la función sigmoide logística $\sigma: \mathbb{R} \to (0, 1)$:
+\begin{equation}
+\label{eq:sigmoide}
+\sigma(z) = \frac{1}{1 + e^{-z}} = \frac{e^z}{1 + e^z}
+\end{equation}
+
+Por lo tanto, la probabilidad posterior calibrada para la clase positiva ($Y = 1$, correspondiente a \texttt{Exitoso}) viene dada por:
+\begin{equation}
+P(Y = 1 \mid \mathbf{x}) = \sigma(\mathbf{w}^T \mathbf{x} + b)
+\end{equation}
+mientras que la probabilidad complementaria para la clase nula ($Y = 0$, \texttt{Fracaso}) es:
+\begin{equation}
+P(Y = 0 \mid \mathbf{x}) = 1 - P(Y = 1 \mid \mathbf{x}) = \frac{1}{1 + e^{\mathbf{w}^T \mathbf{x} + b}}
+\end{equation}
+
+\subsection{Criterio de Decisión de Bayes y Frontera de Separación}
+Asumiendo costos simétricos de clasificación errónea, la regla de decisión óptima de Bayes establece un umbral de corte de probabilidad $\tau = 0.5$:
+\begin{equation}
+\hat{y} = \begin{cases}
+1\ (\texttt{Exitoso}), & \text{si } P(Y = 1 \mid \mathbf{x}) \ge 0.5 \iff z(\mathbf{x}) \ge 0 \\
+0\ (\texttt{Fracaso}), & \text{si } P(Y = 1 \mid \mathbf{x}) < 0.5 \iff z(\mathbf{x}) < 0
+\end{cases}
+\end{equation}
+La frontera de decisión teórica corresponde al hiperplano nulo $\mathbf{w}^T \mathbf{x} + b = 0$.
+
+\subsection{Optimización de Máxima Verosimilitud con Regularización \texorpdfstring{$\ell_2$}{L2}}
+El ajuste de los parámetros se fundamenta en la maximización de la verosimilitud de la muestra, equivalente a minimizar la función de entropía cruzada (\textit{Log-Loss}) penalizada por la norma euclidiana del vector de pesos \parencite{Pedregosa2011}:
+\begin{equation}
+\label{eq:perdida_logistica}
+\begin{split}
+\min_{\mathbf{w}, b} \; \mathcal{J}(\mathbf{w}, b) = &-\frac{1}{N_{\text{train}}} \sum_{i=1}^{N_{\text{train}}} \left[ y_i \ln \hat{p}_i + (1 - y_i) \ln(1 - \hat{p}_i) \right] \\
+&+ \frac{1}{2C} \|\mathbf{w}\|_2^2
+\end{split}
+\end{equation}
+donde $\hat{p}_i = \sigma(\mathbf{w}^T \mathbf{x}_i + b)$ y $C > 0$ es el inverso de la fuerza de regularización (por omisión $C=1.0$). La solución numérica es hallada mediante el optimizador cuasi-Newton \textsf{L-BFGS}.
+
+\section{Formalización de las Métricas de Eficiencia}
+
+Para validar computacionalmente el desempeño sobre el conjunto de prueba aislado ($\mathcal{D}_{\text{test}}$, con $N_{\text{test}} = 20$), se construye la matriz de confusión de $2 \times 2$:
+\begin{itemize}
+    \item \textbf{Verdaderos Positivos ($TP$)}: Empresas exitosas predichas como \texttt{Exitoso}.
+    \item \textbf{Verdaderos Negativos ($TN$)}: Empresas en fracaso predichas como \texttt{Fracaso}.
+    \item \textbf{Falsos Positivos ($FP$)}: Empresas en fracaso predichas erróneamente como \texttt{Exitoso} (Error Tipo I).
+    \item \textbf{Falsos Negativos ($FN$)}: Empresas exitosas predichas erróneamente como \texttt{Fracaso} (Error Tipo II).
+\end{itemize}
+
+\begin{definicion}[title=Eficiencia Global / Exactitud (\textit{Accuracy})]
+La métrica solicitada por la cátedra expresa la razón estricta entre el número total de aciertos categóricos del modelo y el tamaño absoluto del subconjunto de prueba:
+\begin{equation}
+\label{eq:eficiencia_formula}
+\text{Eficiencia} = \frac{\text{Aciertos Totales}}{\text{Total de Instancias de Prueba}} = \frac{TP + TN}{TP + TN + FP + FN}
+\end{equation}
+\end{definicion}
+
+Complementariamente, para caracterizar el balance predictivo se calculan:
+\begin{equation}
+\text{Precisión} = \frac{TP}{TP + FP}, \qquad \text{Sensibilidad (Recall)} = \frac{TP}{TP + FN}
+\end{equation}
+\begin{equation}
+F_1\text{-Score} = 2 \cdot \frac{\text{Precisión} \cdot \text{Sensibilidad}}{\text{Precisión} + \text{Sensibilidad}}
+\end{equation}
+
+En la Tabla \ref{tab:taxonomia_modelos} se presenta el contraste metodológico fundamental entre ambas técnicas.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Contraste conceptual entre K-Nearest Neighbors y Regresión Logística.}
+\label{tab:taxonomia_modelos}
+\begin{tabularx}{\linewidth}{p{3.2cm}YY}
+\toprule
+\textbf{Dimensión Analítica} & \textbf{K-Nearest Neighbors (KNN)} & \textbf{Regresión Logística} \\
+\midrule
+Tipo de Modelo & No paramétrico / Basado en memoria & Paramétrico discriminativo lineal \\
+Fase de Entrenamiento & Cero costo computacional ($\mathcal{O}(1)$) & Optimización convexa ($\mathcal{O}(N_{\text{train}} \cdot d)$) \\
+Fase de Inferencia & Búsqueda espacial intensiva ($\mathcal{O}(N_{\text{train}} \cdot d)$) & Evaluación escalar instantánea ($\mathcal{O}(d)$) \\
+Geometría de Frontera & Poligonal por celdas Voronoi / No lineal & Hiperplano lineal rígido ($d-1$ dimensiones) \\
+Sensibilidad a Escala & Muy alta (requiere normalización) & Moderada (absorbida en los pesos $\mathbf{w}$) \\
+\bottomrule
+\end{tabularx}
+\end{table}

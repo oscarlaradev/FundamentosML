@@ -1,0 +1,80 @@
+\chapter{Comparativa de Rendimiento, Complejidad y Conclusiones}
+\label{Cap:Comparativa_Conclusiones}
+
+En este capítulo de cierre se sintetiza el rendimiento comparativo de ambos algoritmos bajo múltiples métricas formales, se analiza su costo computacional en tiempo y memoria, y se emiten las conclusiones académicas y prácticas del estudio.
+
+\section{Cuadro Comparativo de Rendimiento Estadístico}
+
+En la Tabla \ref{tab:resumen_metricas} se compendian las métricas de clasificación calculadas sobre el subconjunto de prueba de 20 empresas.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Consolidado de métricas de desempeño entre KNN ($k=5$) y Regresión Logística.}
+\label{tab:resumen_metricas}
+\begin{tabularx}{\linewidth}{lYY}
+\toprule
+\textbf{Métrica de Evaluación} & \textbf{K-Nearest Neighbors (KNN)} & \textbf{Regresión Logística} \\
+\midrule
+Aciertos Totales sobre Prueba & 19 de 20 & 19 de 20 \\
+\textbf{Eficiencia / Exactitud (\textit{Accuracy})} & \textbf{95.0\%} & \textbf{95.0\%} \\
+Precisión (\textit{Precision} - \texttt{Exitoso}) & \textbf{100.0\%} & 90.0\% \\
+Sensibilidad (\textit{Recall} - \texttt{Exitoso}) & 88.9\% & \textbf{100.0\%} \\
+$F_1$-Score (\texttt{Exitoso}) & 94.1\% & \textbf{94.7\%} \\
+Precisión (\texttt{Fracaso}) & 91.7\% & \textbf{100.0\%} \\
+Sensibilidad (\texttt{Fracaso}) & \textbf{100.0\%} & 90.9\% \\
+$F_1$-Score (\texttt{Fracaso}) & \textbf{95.7\%} & 95.2\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+En la Figura \ref{fig:comparativa_metricas} se presenta la representación gráfica de este comportamiento comparativo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{fig_comparativa_metricas.png}
+\caption{Comparativa cuantitativa de exactitud, precisión, sensibilidad y $F_1$-score entre los modelos evaluados.}
+\label{fig:comparativa_metricas}
+\end{figure}
+
+\begin{resultado}[title=Hallazgo Crucial de Compensación Operativa]
+Mientras que ambos modelos alcanzan la misma eficiencia global ($95\%$), el clasificador \textbf{KNN} demostró una política conservadora: no cometió ningún falso positivo (precisión del $100\%$ en éxito), garantizando que toda empresa clasificada como exitosa lo sea con certeza absoluta. Por su parte, la \textbf{Regresión Logística} exhibió una política exhaustiva: no produjo ningún falso negativo (sensibilidad del $100\%$ en éxito), garantizando capturar la totalidad de empresas con potencial exitoso sin omitir ninguna.
+\end{resultado}
+
+\section{Análisis de Complejidad Computacional}
+
+La selección de modelos en producción no depende exclusivamente del rendimiento predictivo, sino de su viabilidad computacional:
+
+\subsection{Fase de Entrenamiento}
+\begin{itemize}
+    \item \textbf{KNN}: Presenta complejidad temporal nula $\mathcal{O}(1)$ en entrenamiento, pues únicamente almacena los vectores en memoria. Sin embargo, su consumo de almacenamiento espacial es $\mathcal{O}(N_{\text{train}} \cdot d)$.
+    \item \textbf{Regresión Logística}: Requiere optimización numérica iterativa con costo temporal $\mathcal{O}(I \cdot N_{\text{train}} \cdot d)$, donde $I$ es el número de iteraciones de convergencia de L-BFGS. No obstante, una vez completado el entrenamiento, descarta las instancias y únicamente almacena $d+1$ escalares ($\mathbf{w}$ y $b$), con complejidad espacial óptima $\mathcal{O}(d)$.
+\end{itemize}
+
+\subsection{Fase de Inferencia}
+\begin{itemize}
+    \item \textbf{KNN}: Clasificar $M$ consultas requiere calcular distancias contra las $N_{\text{train}}$ instancias de memoria:
+    \begin{equation}
+    T_{\text{inferencia, KNN}} = \mathcal{O}(M \cdot N_{\text{train}} \cdot d)
+    \end{equation}
+    lo que se vuelve computacionalmente prohibitivo para catálogos con millones de empresas \parencite{Garcia2024}.
+    \item \textbf{Regresión Logística}: Clasificar $M$ consultas demanda únicamente un producto punto escalar y la evaluación sigmoide:
+    \begin{equation}
+    T_{\text{inferencia, LR}} = \mathcal{O}(M \cdot d)
+    \end{equation}
+    ofreciendo una velocidad de inferencia prácticamente instantánea, ideal para sistemas bancarios transaccionales en tiempo real.
+\end{itemize}
+
+\section{Conclusiones Generales}
+
+A lo largo del presente proyecto se cumplieron satisfactoriamente todos los objetivos teóricos, computacionales y metodológicos establecidos:
+
+\begin{enumerate}[\bfseries 1.]
+    \item \textbf{Diseño Metodológico de la Instancia}: Se formuló un conjunto sintético balanceado de 100 empresas con cuatro variables financieras verosímiles, estableciendo un estándar reproducible documentado en \texttt{Dataset\_Completo.csv}.
+    \item \textbf{Aislamiento de Partición}: Se aplicó el protocolo \textit{Hold-Out} $80/20$, garantizando la correcta exportación de \texttt{Dataset\_Entrenamiento\_80.csv} (80 registros) y \texttt{Dataset\_Prueba\_20.csv} (20 registros) sin contaminación de datos.
+    \item \textbf{Implementación Limpia y Pedagógica}: Se redactó un script en Python altamente accesible, estructurado y desprovisto de impresiones superfluas, permitiendo una rápida asimilación de los fundamentos de \textsf{scikit-learn}.
+    \item \textbf{Validación Empírica Sobresaliente}: Ambos clasificadores alcanzaron una eficiencia del $95.0\%$ sobre los datos no vistos, demostrando cómo técnicas con supuestos inductivos dispares (vecindades métricas frente a hiperplanos logísticos) logran capturar la misma lógica latente del negocio.
+\end{enumerate}
+
+El trabajo evidencia que el aprendizaje automático supervisado constituye una herramienta imprescindible para la ingeniería en ciencia de datos, aportando rigor analítico a la toma de decisiones empresariales.

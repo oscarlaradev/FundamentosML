@@ -1,0 +1,40 @@
+\chapter{Puntuación Z (Z-Score) y Criterios Comparativos}
+\label{Cap:ZScore}
+
+Mientras que el método IQR se basa en estadísticos de orden (cuartiles) y no asume ninguna forma distribucional, la \textbf{Puntuación Z} (o puntaje estándar) mide la distancia de una observación respecto a la media en unidades de desviación estándar \parencite{Han2011}.
+
+\section{Definición Matemática de la Puntuación Z}
+
+\begin{definicion}[title={\(\blacktriangleright\)\ Puntuación Z}]
+Para una observación $x_i$ perteneciente a una variable con media $\mu$ y desviación estándar $\sigma > 0$, su puntuación estándar se define como:
+\begin{equation}
+    z_i = \frac{x_i - \mu}{\sigma}
+\end{equation}
+\end{definicion}
+
+Bajo el supuesto de normalidad ($\mathcal{N}(\mu, \sigma^2)$), la regla empírica establece que aproximadamente el $68.27\%$ de los datos se ubican en $[-1, 1]$, el $95.45\%$ en $[-2, 2]$ y el $99.73\%$ en $[-3, 3]$. Por ello:
+\begin{itemize}
+    \item $|z_i| > 2.5$ o $|z_i| > 3.0$ se utiliza habitualmente como umbral para señalar valores atípicos \parencite{Hastie2009}.
+\end{itemize}
+
+\section{Comparativa entre Criterio IQR y Z-Score}
+
+\begin{table}[H]
+\centering
+\caption{Comparación metodológica entre IQR (Tukey) y Puntuación Z.}
+\label{tab:iqr_vs_z}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+\textbf{Criterio} & \textbf{Método IQR ($1.5 \times IQR$)} & \textbf{Puntuación Z ($|z| > 3$)} \\
+\midrule
+Base estadística & Mediana y cuartiles ($Q_1, Q_3$) & Media ($\mu$) y desviación ($\sigma$) \\
+Supuesto distribucional & No paramétrico (libre de distribución) & Adecuado para distribuciones aproximadamente normales \\
+Robustez ante extremos & Alta (los extremos no alteran $Q_1$ ni $Q_3$) & Baja ($\mu$ y $\sigma$ se ven infladas por los propios outliers) \\
+Uso típico & Limpieza exploratoria y boxplots & Detección en variables simétricas y estandarización \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{importante}
+En muestras pequeñas o con asimetría extrema, los valores muy altos inflan $\sigma$, lo que puede provocar un efecto de enmascaramiento donde un outlier real obtenga $|z| < 3$. En esos escenarios, el método IQR resulta más confiable \parencite{Tukey1977}.
+\end{importante}

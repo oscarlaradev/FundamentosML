@@ -1,0 +1,32 @@
+\chapter{Introducción y Descripción del Dataset}
+\section{Contexto del Problema}
+El objetivo de este proyecto es implementar y evaluar un modelo de clasificación multiclase que permita predecir el perfil o comportamiento de distintos individuos con base en un conjunto de características demográficas y socioeconómicas.
+
+\section{Estructura del Dataset}
+El conjunto de datos original cuenta con diversas variables de entrada, las cuales sirven como predictores para la clase objetivo.
+
+Las características (features) utilizadas por el modelo son:
+\begin{itemize}
+    \item \textbf{Edad:} Edad de la persona.
+    \item \textbf{Ingresos\_Anuales\_kUSD:} Ingresos anuales en miles de dólares.
+    \item \textbf{Puntaje\_Credito:} Puntuación crediticia del individuo.
+    \item \textbf{Horas\_Semanales\_Trabajo:} Horas que el individuo trabaja por semana.
+    \item \textbf{Nivel\_Educativo:} Variable categórica que describe el último grado de estudios.
+    \item \textbf{Educacion\_Num:} Valor numérico asociado al nivel educativo.
+\end{itemize}
+
+\subsection{Clases Objetivo}
+La variable a predecir, denominada \texttt{Clase\_Perfil}, es de naturaleza categórica y comprende las siguientes cuatro clases:
+\begin{enumerate}
+    \item Estudiante\_Inactivo
+    \item Conservador
+    \item Bajo\_Riesgo
+    \item Alto\_Rendimiento
+\end{enumerate}
+
+\section{Partición de los Datos}
+A partir del dataset completo que contiene 50 instancias, se ha realizado una partición en dos subconjuntos para llevar a cabo el entrenamiento y evaluación:
+\begin{itemize}
+    \item \textbf{Conjunto de Entrenamiento:} Contiene 30 instancias utilizadas para ajustar los parámetros del modelo.
+    \item \textbf{Conjunto de Prueba:} Contiene 20 instancias reservadas exclusivamente para la validación y evaluación de las predicciones del modelo (datos no vistos).
+\end{itemize}

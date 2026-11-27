@@ -1,0 +1,129 @@
+\chapter{Ejecución en Consola, Trazabilidad Experimental y Análisis Visual}
+\label{Cap:Ejecucion_Resultados}
+
+En este capítulo se presenta la evidencia directa de la ejecución del código en la terminal, la auditoría de los tres conjuntos de datos generados en formato CSV, la tabla registro a registro de las 20 predicciones de prueba y el análisis visual de las matrices de confusión y fronteras de decisión.
+
+\section{Registro Literal de Ejecución en Terminal}
+
+Al ejecutar el script desarrollado en el intérprete del sistema operativo:
+\begin{verbatim}
+$ python3 generar_y_evaluar.py
+\end{verbatim}
+se obtiene el registro exacto desplegado en el Listado \ref{lst:salida_consola}.
+
+\begin{lstlisting}[style=icdiapython, caption={Registro de ejecución del script en consola.}, label={lst:salida_consola}]
+--- RESULTADOS DEL MODELO KNN ---
+Aciertos: 19 de 20
+Eficiencia (Accuracy): 95.0%
+
+--- RESULTADOS DEL MODELO REGRESIÓN LOGÍSTICA ---
+Aciertos: 19 de 20
+Eficiencia (Accuracy): 95.0%
+\end{lstlisting}
+
+\begin{observacion}[title=Auditoría de Archivos CSV Generados]
+La ejecución produjo de forma automática los tres archivos requeridos en la raíz del proyecto:
+\begin{itemize}
+    \item \texttt{Dataset\_Completo.csv}: 100 filas de datos + 1 fila de encabezado (5 columnas).
+    \item \texttt{Dataset\_Entrenamiento\_80.csv}: 80 filas de datos correspondientes al entrenamiento.
+    \item \texttt{Dataset\_Prueba\_20.csv}: 20 filas de datos correspondientes a la evaluación no vista.
+\end{itemize}
+\end{observacion}
+
+\section{Evaluación Exhaustiva de las 20 Instancias de Prueba}
+
+En la Tabla \ref{tab:registro_prueba_20} se exhibe el desglose exhaustivo de las 20 empresas evaluadas en el conjunto de prueba, contrastando los atributos de entrada, la etiqueta real observada (\textit{ground truth}) y la predicción generada por cada uno de los dos modelos de Machine Learning.
+
+\begin{table}[htbp]
+\centering
+\caption{Desglose detallado de predicciones individuales sobre el conjunto de prueba ($N=20$).}
+\label{tab:registro_prueba_20}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rccccccccc}
+\toprule
+\textbf{ID} & \textbf{Inv. ($k$USD)} & \textbf{Mkt. ($k$USD)} & \textbf{Emp.} & \textbf{Deuda ($k$USD)} & \textbf{Real} & \textbf{KNN (k=5)} & \textbf{Diag. KNN} & \textbf{Reg. Log.} & \textbf{Diag. LR} \\
+\midrule
+1  & 84.45  & 24.82 & 20 & 71.39  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+2  & 118.35 & 22.32 & 20 & 48.47  & \texttt{Exitoso} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+3  & 110.84 & 11.10 & 36 & 51.11  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaRed}{\textbf{Fallo}} \\
+4  & 78.40  & 27.82 & 43 & 71.42  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+5  & 55.64  & 22.60 & 9  & 53.61  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+6  & 105.91 & 7.69  & 41 & 83.76  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+7  & 102.03 & 34.03 & 18 & 41.63  & \texttt{Exitoso} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+8  & 93.41  & 26.26 & 7  & 55.80  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+9  & 86.10  & 0.81  & 30 & 62.16  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+10 & 114.90 & 5.85  & 6  & 92.26  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+11 & 72.76  & 31.43 & 24 & 27.10  & \texttt{Exitoso} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+12 & 81.95  & 4.49  & 27 & 49.43  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+13 & 146.94 & 23.41 & 49 & 42.33  & \texttt{Exitoso} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+14 & 68.27  & 24.74 & 26 & 76.53  & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+15 & 102.91 & 15.53 & 34 & 18.27  & \texttt{Exitoso} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+16 & 92.98  & 18.39 & 37 & 113.74 & \texttt{Fracaso} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Fracaso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+17 & 102.61 & 20.13 & 43 & 50.89  & \texttt{Exitoso} & \texttt{Fracaso} & \textcolor{IcdiaRed}{\textbf{Fallo}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+18 & 91.03  & 34.54 & 9  & 26.48  & \texttt{Exitoso} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+19 & 107.26 & 20.60 & 29 & 29.31  & \texttt{Exitoso} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+20 & 155.57 & 20.69 & 26 & 15.67  & \texttt{Exitoso} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} & \texttt{Exitoso} & \textcolor{IcdiaTeal}{\textbf{Correcto}} \\
+\midrule
+\multicolumn{5}{l}{\textbf{Total de Aciertos / Eficiencia:}} & \multicolumn{3}{c}{\textbf{19 / 20 (95.0\%)}} & \multicolumn{2}{c}{\textbf{19 / 20 (95.0\%)}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+\section{Análisis de Casos Frontera y Discrepancias}
+
+Un resultado de sumo valor pedagógico y técnico reside en notar que, a pesar de compartir una eficiencia idéntica del $95.0\%$, los dos algoritmos fallaron en casos completamente distintos:
+
+\begin{enumerate}[\bfseries 1.]
+    \item \textbf{Fallo del Modelo KNN (Instancia 17)}:
+    \begin{itemize}
+        \item Atributos: Inversión $= 102.61$, Marketing $= 20.13$, Empleados $= 43$, Deuda $= 50.89$.
+        \item Puntaje real: $S(\mathbf{x}_{17}) = 0.4(102.61) + 0.6(20.13) - 0.5(50.89) = 27.68$.
+        \item Dado que $27.68 > \theta$ ($25.07$), la empresa pertenece legítimamente a \texttt{Exitoso}. Sin embargo, en el espacio métrico cuatridimensional, esta empresa quedó circundada por una concentración local de empresas con deudas elevadas de la clase \texttt{Fracaso}, provocando que la mayoría de sus 5 vecinos más cercanos fueran de fracaso.
+    \end{itemize}
+
+    \item \textbf{Fallo de Regresión Logística (Instancia 3)}:
+    \begin{itemize}
+        \item Atributos: Inversión $= 110.84$, Marketing $= 11.10$, Empleados $= 36$, Deuda $= 51.11$.
+        \item Puntaje real: $S(\mathbf{x}_3) = 0.4(110.84) + 0.6(11.10) - 0.5(51.11) = 25.44$.
+        \item Esta empresa se localiza a escasas centésimas de la frontera crítica ($\theta = 25.07$). Al incorporar la regularización $\ell_2$ y ajustar los pesos sobre el $80\%$ de los datos, el hiperplano situó ligeramente a la derecha el punto de cruce, clasificándola como un falso positivo (\texttt{Exitoso}).
+    \end{itemize}
+\end{enumerate}
+
+\section{Visualización de Matrices de Confusión}
+
+En las Figuras \ref{fig:matriz_knn} y \ref{fig:matriz_logistica} se muestran los mapas de calor institucionales que representan la matriz de confusión de ambos algoritmos.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_matriz_confusion_knn.png}
+    \caption{Matriz de Confusión: KNN ($k=5$).}
+    \label{fig:matriz_knn}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_matriz_confusion_logistica.png}
+    \caption{Matriz de Confusión: Regresión Logística.}
+    \label{fig:matriz_logistica}
+\end{subfigure}
+\caption{Matrices de confusión de los clasificadores sobre el conjunto de prueba ($N=20$).}
+\end{figure}
+
+Nótese que KNN obtuvo $0$ falsos positivos ($FP=0$), alcanzando una precisión perfecta del $100\%$ sobre la clase \texttt{Exitoso}, mientras que Regresión Logística obtuvo $0$ falsos negativos ($FN=0$), garantizando una sensibilidad perfecta del $100\%$.
+
+\section{Visualización de Fronteras de Decisión en el Espacio 2D}
+
+Para contrastar el comportamiento inductivo de los dos paradigmas, en la Figura \ref{fig:fronteras_decision} se ilustran las superficies de decisión generadas en el plano de las dos variables con mayor peso financiero (Inversión Inicial vs Nivel de Deuda).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_fronteras_decision.png}
+\caption{Fronteras de decisión en el plano 2D: la frontera segmentada no lineal de KNN (izquierda) frente a la frontera hiperplana rígida de la Regresión Logística (derecha).}
+\label{fig:fronteras_decision}
+\end{figure}
+
+Se aprecia con nitidez la naturaleza de cada técnica: KNN genera regiones poligonales flexibles adaptadas a la densidad puntual local, mientras que la Regresión Logística traza una separación lineal analítica continua.

@@ -1,0 +1,119 @@
+\chapter{Trazabilidad Operacional y Análisis de Inferencia}
+\label{Cap:Trazabilidad_Inferencia}
+
+En este capítulo se analiza la mecánica analítica que ejecuta internamente \textsf{scikit-learn} para resolver las cuatro consultas formuladas en el código, comparando la evaluación manual de la función sigmoide con las salidas computacionales.
+
+\section{Ecuación Paramétrica Aprendida}
+
+A partir de los parámetros ajustados por el optimizador:
+\begin{align}
+w_1 &= 1.16979937 \\[0.3em]
+b &= -5.26410791
+\end{align}
+la combinación lineal univariada (logit) adopta la forma:
+\begin{equation}
+\label{eq:logit_ajustado}
+z(x) = 1.16979937 \, x - 5.26410791
+\end{equation}
+
+La frontera de decisión teórica donde la probabilidad es exactamente el $50\%$ ($z = 0$) se localiza en:
+\begin{equation}
+x^* = -\frac{b}{w_1} = \frac{5.26410791}{1.16979937} = 4.50000918 \approx 4.5
+\end{equation}
+Nótese que $x^*$ es ligeramente superior a $4.5$ debido al efecto de la regularización $L_2$.
+
+\section{Corrida de Escritorio de las Cuatro Inferencias}
+
+A continuación se realiza el cálculo manual paso a paso para cada valor de prueba $x$:
+
+\subsection{Caso 1: Evaluación en \texorpdfstring{$x = 4.5$}{x = 4.5}}
+\begin{align}
+z(4.5) &= 1.1698(4.5) - 5.2641 = -0.000011 \\[0.3em]
+P(Y = 1 \mid 4.5) &= \frac{1}{1 + e^{-(-0.000011)}} = 0.499997 \\[0.3em]
+P(Y = 0 \mid 4.5) &= 1 - 0.499997 = 0.500003
+\end{align}
+\begin{resultado}
+Dado que $P(Y = 1 \mid 4.5) = 49.9997\% < 50\%$, la regla de Bayes asigna la \textbf{Clase 0}. Este es el punto crítico de máxima incertidumbre del modelo (entropía cercana a 1 bit).
+\end{resultado}
+
+\subsection{Caso 2: Evaluación en \texorpdfstring{$x = 5.0$}{x = 5.0}}
+\begin{align}
+z(5.0) &= 1.1698(5.0) - 5.2641 = +0.584889 \\[0.3em]
+P(Y = 1 \mid 5.0) &= \frac{1}{1 + e^{-0.584889}} = 0.642192 \\[0.3em]
+P(Y = 0 \mid 5.0) &= 1 - 0.642192 = 0.357808
+\end{align}
+\begin{resultado}
+$P(Y = 1 \mid 5.0) = 64.22\% \ge 50\% \implies \hat{y} = \mathbf{1}$.
+\end{resultado}
+
+\subsection{Caso 3: Evaluación en \texorpdfstring{$x = 6.0$}{x = 6.0}}
+\begin{align}
+z(6.0) &= 1.1698(6.0) - 5.2641 = +1.754688 \\[0.3em]
+P(Y = 1 \mid 6.0) &= \frac{1}{1 + e^{-1.754688}} = 0.852543 \\[0.3em]
+P(Y = 0 \mid 6.0) &= 1 - 0.852543 = 0.147457
+\end{align}
+\begin{resultado}
+$P(Y = 1 \mid 6.0) = 85.25\% \ge 50\% \implies \hat{y} = \mathbf{1}$.
+\end{resultado}
+
+\subsection{Caso 4: Evaluación en \texorpdfstring{$x = 7.0$}{x = 7.0}}
+\begin{align}
+z(7.0) &= 1.1698(7.0) - 5.2641 = +2.924488 \\[0.3em]
+P(Y = 1 \mid 7.0) &= \frac{1}{1 + e^{-2.924488}} = 0.949044 \\[0.3em]
+P(Y = 0 \mid 7.0) &= 1 - 0.949044 = 0.050956
+\end{align}
+\begin{resultado}
+$P(Y = 1 \mid 7.0) = 94.90\% \ge 50\% \implies \hat{y} = \mathbf{1}$ (alta certeza predictiva).
+\end{resultado}
+
+\section{Representación Gráfica de la Curva Sigmoide y Frontera}
+
+En la Figura \ref{fig:curva_sigmoide} se grafica la curva logística ajustada frente a las observaciones de entrenamiento y las inferencias sobre nuevos datos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.86\linewidth,
+    height=6.8cm,
+    grid=both,
+    grid style={line width=.1pt, draw=gray!20},
+    major grid style={line width=.2pt, draw=gray!40},
+    axis lines=middle,
+    xlabel={\textbf{Variable Predictora} ($X$)},
+    ylabel={\textbf{Probabilidad} $P(Y=1 \mid x)$},
+    xmin=0.5, xmax=8.5,
+    ymin=-0.08, ymax=1.08,
+    xtick={1, 2, 3, 4, 4.5, 5, 6, 7, 8},
+    ytick={0, 0.25, 0.5, 0.75, 1.0},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=IcdiaRule},
+    axis line style={-stealth, thick, color=IcdiaDark}
+]
+
+% Curva Sigmoide
+\addplot[domain=0.5:8.5, samples=120, color=IcdiaDark, line width=1.6pt] 
+{1 / (1 + exp(-(1.16979937*x - 5.26410791)))};
+\addlegendentry{Curva Sigmoide $\sigma(w x + b)$}
+
+% Umbral de decisión y frontera
+\addplot[color=IcdiaRed, dashed, line width=1pt] coordinates {(4.5, -0.05) (4.5, 1.05)};
+\addlegendentry{Frontera $x^* \approx 4.5$}
+
+\addplot[color=gray, dotted, line width=0.8pt] coordinates {(0.5, 0.5) (8.5, 0.5)};
+
+% Puntos de entrenamiento
+\addplot[only marks, mark=*, mark size=2.8pt, mark options={fill=IcdiaAccent, draw=IcdiaDark}] 
+coordinates {(1, 0) (2, 0) (3, 0) (4, 0) (5, 1) (6, 1) (7, 1) (8, 1)};
+\addlegendentry{Entrenamiento $(x_i, y_i)$}
+
+% Puntos de prueba evaluados
+\addplot[only marks, mark=triangle*, mark size=3.5pt, mark options={fill=IcdiaOrange, draw=IcdiaDark}] 
+coordinates {(4.5, 0.499997) (5, 0.642192) (6, 0.852543) (7, 0.949044)};
+\addlegendentry{Puntos de Prueba Consultados}
+
+\end{axis}
+\end{tikzpicture}
+\caption{Ajuste del clasificador logístico, frontera discriminante e inferencias.}
+\label{fig:curva_sigmoide}
+\end{figure}

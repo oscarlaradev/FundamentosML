@@ -1,0 +1,125 @@
+\chapter[Sesgo-Varianza y Regímenes de Ajuste]{Descomposición del Error de Generalización y Regímenes de Ajuste}
+
+Comprender por qué un modelo falla ---y distinguir si la falla proviene de una fuga de datos, de una capacidad insuficiente del algoritmo o de la variabilidad inherente de los datos--- exige analizar la estructura matemática del \textbf{error de generalización}. Mientras que la fuga de datos corrompe el protocolo de medición del error, los errores propios del aprendizaje emergen del compromiso fundamental entre simplicidad y flexibilidad del estimador \parencite{bishop2006pattern, hastie2009elements}.
+
+\section{Error de Entrenamiento, Validación, Prueba y Generalización}
+
+Dado un conjunto de entrenamiento $D_{\text{train}} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$ extraído de manera independiente e idénticamente distribuida (\emph{i.i.d.}) de una distribución conjunta desconocida $\mathcal{P}(X, Y)$ y una función de pérdida $L(y, \hat{y})$, se distinguen tres errores empíricos y un error teórico esperado:
+
+\begin{itemize}
+    \item \textbf{Error de entrenamiento ($E_{\text{train}}$):} Mide el ajuste promedio sobre las mismas muestras utilizadas para optimizar los parámetros $\hat{\theta}$:
+    \begin{equation}
+        E_{\text{train}}(\hat{f}) = \frac{1}{n_{\text{train}}} \sum_{i \in D_{\text{train}}} L\big(y_i, \hat{f}(\mathbf{x}_i)\big)
+    \end{equation}
+    Este indicador suele ser optimista respecto al desempeño futuro porque el algoritmo optimizó $\hat{\theta}$ explícitamente para minimizarlo.
+
+    \item \textbf{Error de validación ($E_{\text{val}}$):} Se calcula sobre una partición retenida (o mediante validación cruzada $K$-fold) para seleccionar hiperparámetros, arquitecturas o regularización sin tocar el conjunto de prueba final.
+
+    \item \textbf{Error de prueba ($E_{\text{test}}$):} Estimador insesgado final del rendimiento una vez congelado el modelo completo, siempre que $D_{\text{test}}$ no haya intervenido en ninguna decisión ni transformación previa.
+
+    \item \textbf{Error de generalización ($E_{\text{gen}}$) y Brecha de generalización ($\Delta_{\text{gen}}$):} El riesgo esperado sobre toda la distribución real $E_{\text{gen}}(\hat{f}) = \mathbb{E}_{(X,Y)\sim\mathcal{P}}\big[L(Y, \hat{f}(X))\big]$. La diferencia $\Delta_{\text{gen}} = E_{\text{test}} - E_{\text{train}}$ cuantifica cuánta memoria espuria absorbió el modelo durante el ajuste.
+\end{itemize}
+
+\section{Deducción de la Descomposición Sesgo--Varianza}
+
+Considérese un proceso generador de datos regido por $Y = f(X) + \varepsilon$, donde $f(X)$ es la relación determinista verdadera y $\varepsilon$ representa el ruido estocástico irreducible con $\mathbb{E}[\varepsilon] = 0$ y $\text{Var}(\varepsilon) = \sigma_\varepsilon^2$. Para un punto de evaluación fijo $\mathbf{x}$ y un estimador $\hat{f}_D(\mathbf{x})$ entrenado sobre distintas muestras aleatorias $D$ de tamaño $n$, el \textbf{Error Cuadrático Medio esperado} en $\mathbf{x}$ se descompone exactamente como sigue \parencite{hastie2009elements, bishop2006pattern}:
+
+\begin{procedimiento}[title={Deducción Algebraica de Sesgo al Cuadrado, Varianza y Ruido Irreducible}]
+Partimos del valor esperado cuadrático respecto a posibles conjuntos de entrenamiento $D$ y ruido $\varepsilon$, denotando $\bar{f}(\mathbf{x}) = \mathbb{E}_D[\hat{f}_D(\mathbf{x})]$:
+\begin{align}
+    \text{ECM}(\mathbf{x}) &= \mathbb{E}_{D,\varepsilon}\Big[\big(Y - \hat{f}_D(\mathbf{x})\big)^2\Big] \nonumber \\
+    &= \mathbb{E}_{D,\varepsilon}\Big[\big(f(\mathbf{x}) + \varepsilon - \bar{f}(\mathbf{x}) + \bar{f}(\mathbf{x}) - \hat{f}_D(\mathbf{x})\big)^2\Big]
+\end{align}
+Dado que $\varepsilon$ es independiente de $D$ y tiene esperanza nula ($\mathbb{E}[\varepsilon] = 0$), y que $\mathbb{E}_D[\bar{f}(\mathbf{x}) - \hat{f}_D(\mathbf{x})] = 0$, todos los términos cruzados se anulan al aplicar linealidad de la esperanza, resultando en la identidad fundamental:
+\begin{align}
+    \mathbb{E}_{D,\varepsilon}\Big[\big(Y - \hat{f}_D(\mathbf{x})\big)^2\Big]
+    &= \underbrace{\Big(f(\mathbf{x}) - \mathbb{E}_D\big[\hat{f}_D(\mathbf{x})\big]\Big)^2}_{\text{Sesgo}^2\,[\hat{f}_D(\mathbf{x})]} \nonumber \\
+    &\quad + \underbrace{\mathbb{E}_D\Big[\big(\hat{f}_D(\mathbf{x}) - \mathbb{E}_D[\hat{f}_D(\mathbf{x})]\big)^2\Big]}_{\text{Var}\,[\hat{f}_D(\mathbf{x})]} +
+    \underbrace{\sigma_\varepsilon^2}_{\text{Error Irreducible}}
+\end{align}
+\end{procedimiento}
+
+Cada componente posee una interpretación física directa:
+\begin{enumerate}
+    \item \textbf{Sesgo al cuadrado ($\text{Sesgo}^2$):} Error sistemático ocasionado por suposiciones estructurales excesivamente rígidas del modelo (por ejemplo, ajustar una recta a una trayectoria curva no lineal).
+    \item \textbf{Varianza ($\text{Var}$):} Sensibilidad del estimador frente a pequeñas perturbaciones o ruido aleatorio específico de la muestra $D_{\text{train}}$; refleja cuánto cambian las predicciones al cambiar los datos de entrenamiento.
+    \item \textbf{Error irreducible ($\sigma_\varepsilon^2$):} Cota inferior teórica infranqueable impuesta por variables no observadas y por la imprecisión del sistema de medición (analizada en el Capítulo 4 bajo el enfoque \textbf{MSA}). Ningún algoritmo libre de fuga puede obtener un MSE esperado menor que $\sigma_\varepsilon^2$ sobre la población real.
+\end{enumerate}
+
+\section{Regímenes de Ajuste: Subajuste, Sobreajuste y el Falso Óptimo por Fuga}
+
+La Tabla~\ref{tab:regimenes_error} contrasta el comportamiento diagnóstico de $E_{\text{train}}$, $E_{\text{test}}$ y $E_{\text{producción}}$ en los cuatro regímenes operativos posibles de un proyecto de Machine Learning.
+
+\begin{table}[!ht]
+\centering
+\caption{Diagnóstico diferencial entre subajuste, equilibrio óptimo, sobreajuste y fuga de datos.}
+\label{tab:regimenes_error}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.25cm} p{1.45cm} p{1.85cm} p{1.75cm} Y@{}}
+\toprule
+\textbf{Régimen} & \textbf{$E_{\text{train}}$} & \textbf{$E_{\text{test}}$} & \textbf{$E_{\text{prod}}$} & \textbf{Causa Raíz y Acción Correctiva} \\
+\midrule
+\textbf{Subajuste} (\emph{Underfitting}) & Alto & Alto ($\approx E_{\text{train}}$) & Alto & Alto sesgo; modelo simple. Aumentar complejidad o atributos. \\
+\textbf{Equilibrio Óptimo} & Bajo / Mod. & Bajo ($\approx \sigma_\varepsilon^2$) & Estable vs. $E_{\text{test}}$ & Balance sesgo-varianza adecuado; generalización válida. \\
+\textbf{Sobreajuste} (\emph{Overfitting}) & Muy bajo ($\to 0$) & Alto ($\gg E_{\text{train}}$) & Alto & Alta varianza; memoriza ruido. Regularizar ($L_1$/$L_2$) o sumar datos. \\
+\textbf{Fuga de Datos} (\emph{Leakage}) & Muy bajo & Irrealmente bajo & \textbf{Colapso severo} & Contaminación train-test o futuro. Aislar \texttt{Pipeline} y causalidad. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Validación Experimental del Compromiso Sesgo--Varianza}
+
+Para verificar cuantitativamente la transición entre subajuste y sobreajuste, se ejecutó el \textbf{Experimento 4} en la simulación reproducible (\texttt{simulacion\_leakage\_errores.py}), ajustando modelos polinomiales de grado $d \in \{1, 2, 3, 5, 7, 9\}$ sobre $n_{\text{train}} = 13$ muestras ruidosas de la señal no lineal $y = 10 + 3\sin(0.9x) + 0.4x + \varepsilon$ ($\sigma_\varepsilon = 0.9$) y evaluando sobre $n_{\text{test}} = 100$ muestras independientes.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=6.2cm,
+    xlabel={Grado del polinomio $d$ (Complejidad del modelo)},
+    ylabel={Error Cuadrático Medio (MSE)},
+    xmin=0.8, xmax=9.2,
+    ymin=0.0, ymax=2.0,
+    xtick={1,2,3,5,7,9},
+    grid=both,
+    grid style={IcdiaRule!45, dashed},
+    legend pos=north east,
+    legend style={draw=IcdiaRule, fill=white, font=\footnotesize},
+    tick label style={font=\footnotesize},
+    label style={font=\small\bfseries, color=IcdiaDark}
+]
+% MSE Entrenamiento (verificado Python Experimento 4)
+\addplot[color=IcdiaTeal, mark=square*, line width=1.4pt] coordinates {
+    (1, 0.5240)
+    (2, 0.5232)
+    (3, 0.2214)
+    (5, 0.1994)
+    (7, 0.1199)
+    (9, 0.1070)
+};
+\addlegendentry{$\text{MSE}_{\text{train}}$ (decrece monotónicamente)}
+
+% MSE Prueba (verificado Python Experimento 4)
+\addplot[color=IcdiaRed, mark=*, line width=1.6pt] coordinates {
+    (1, 1.6795)
+    (2, 1.6764)
+    (3, 1.1164)
+    (5, 1.2085)
+    (7, 1.4685)
+    (9, 1.7457)
+};
+\addlegendentry{$\text{MSE}_{\text{test}}$ (curva en U clásica)}
+
+% Anotaciones de regímenes
+\node[font=\scriptsize\bfseries, text=IcdiaOrange, anchor=west] at (axis cs:1.05, 1.34) {Subajuste (Alto Sesgo)};
+\node[font=\scriptsize\bfseries, text=IcdiaDark, fill=white, inner sep=1.5pt, anchor=west] at (axis cs:3.25, 0.90) {Óptimo ($d=3$, MSE $=1.1164$)};
+\node[font=\scriptsize\bfseries, text=IcdiaRed, anchor=south east] at (axis cs:9.0, 1.77) {Sobreajuste (Alta Varianza)};
+\draw[dashed, color=IcdiaAccent, thick] (axis cs:3, 0) -- (axis cs:3, 1.1164);
+\end{axis}
+\end{tikzpicture}
+\caption{Curva empírica sesgo-varianza obtenida en el Experimento 4: mientras $\text{MSE}_{\text{train}}$ desciende continuamente de $0.5240$ a $0.1070$, el error de prueba alcanza un mínimo en $d=3$ ($\text{MSE}_{\text{test}}=1.1164$) y repunta por varianza hasta $1.7457$ en $d=9$.}
+\label{fig:sesgo_varianza}
+\end{figure}
+
+La Figura~\ref{fig:sesgo_varianza} ilustra de forma inequívoca por qué nunca debe seleccionarse un modelo usando $E_{\text{train}}$: al incrementar el grado desde $d=3$ hasta $d=9$, el error de entrenamiento se reduce a menos de la mitad ($0.2214 \to 0.1070$), pero el error real de prueba se degrada en un $56.4\%$ ($1.1164 \to 1.7457$) debido a que los coeficientes de orden superior oscilan para ajustarse al ruido muestral.

@@ -1,0 +1,92 @@
+\chapter{Error Cuadrático Medio (MSE)}
+\label{Cap:Capitulo3}
+
+\section{Definición Conceptual del MSE}
+
+El \textbf{Error Cuadrático Medio} (\emph{Mean Squared Error}, MSE) es la métrica de pérdida y evaluación por excelencia en la estadística inferencial y el aprendizaje automático clásico. Cuantifica el promedio de los cuadrados de los errores, eliminando la ambigüedad del signo mediante la operación de potencia cuadrática.
+
+\begin{definicion}
+El MSE mide la dispersión del error calculando la media de las diferencias cuadradas entre los valores reales ($y_i$) y las predicciones emitidas ($\hat{y}_i$). En términos de álgebra lineal, equivale a la norma euclidiana al cuadrado (norma $L_2^2$) del vector de residuos dividida entre el tamaño de muestra $n$:
+\begin{equation}
+\text{MSE} = \frac{1}{n} \|\mathbf{y} - \hat{\mathbf{y}}\|_2^2
+\end{equation}
+\end{definicion}
+
+\section{Formulación Matemática Rigurosa}
+
+La ecuación analítica del MSE para $n$ registros continuos se define como:
+\begin{equation}
+\text{MSE} = \frac{1}{n} \sum_{i=1}^n (y_i - \hat{y}_i)^2
+\label{eq:formula_mse}
+\end{equation}
+
+cuyo desglose formal comprende:
+\begin{itemize}
+    \item $n$: Cardinalidad del conjunto evaluado ($n \in \mathbb{N}$).
+    \item $y_i$: Observación empírica real para la $i$-ésima empresa.
+    \item $\hat{y}_i$: Valor predicho por la función de hipótesis $f(\mathbf{x}_i)$.
+    \item $(y_i - \hat{y}_i)^2$: Término cuadrático del residuo. Esta operación introduce una \textbf{penalización no lineal}: los errores pequeños ($< 1$) se atenúan, mientras que los errores grandes ($> 1$) crecen exponencialmente de forma parabólica.
+    \item $\frac{1}{n} \sum$: Promediador del costo total acumulado.
+\end{itemize}
+
+\section{¿Cuándo se Aplica el MSE?}
+
+El MSE ostenta propiedades algebraicas cruciales que determinan su adopción en la Ciencia de Datos:
+\begin{enumerate}
+    \item \textbf{Optimización matemática y diferenciabilidad suave}: La función MSE es infinitamente diferenciable y estrictamente convexa. Su gradiente respecto a la predicción:
+    \begin{equation}
+    \frac{\partial \text{MSE}}{\partial \hat{y}_i} = -\frac{2}{n}(y_i - \hat{y}_i)
+    \end{equation}
+    es continuo y lineal respecto al error, lo cual garantiza que algoritmos de optimización como el Descenso de Gradiente Estocástico (SGD) o las ecuaciones normales de Mínimos Cuadrados Ordinarios (OLS) converjan de manera eficiente y estable hacia el óptimo global \parencite{Hastie2009}.
+    \item \textbf{Tolerancia cero a desvíos catastróficos}: En gestión de portafolios financieros y valuación de riesgo corporativo, equivocarse por \$20 no cuesta el doble que equivocarse por \$10; cuesta cuatro veces más debido a contingencias de liquidez y llamadas de margen. Cuando los errores mayores conllevan consecuencias ruinosas, el MSE es la función objetivo predilecta.
+\end{enumerate}
+
+\begin{observacion}
+La principal debilidad del MSE radica en su unidad de medida: al elevar las discrepancias al cuadrado, el resultado se expresa en unidades cuadráticas (en este caso, $\text{USD}^2$). Esto imposibilita una comunicación directa con comités de dirección que exigen reportes en la escala monetaria original.
+\end{observacion}
+
+\section{Aplicación Numérica al Caso de Negocios Globales}
+
+Retomando la muestra de empresas multinacionales de \path{datos_negocios_globales_20260819.csv}, se calculan los términos cuadráticos individuales en la Tabla \ref{tab:calculo_mse}.
+
+\begin{table}[H]
+\centering
+\caption{Cálculo detallado del Error Cuadrático (MSE) para 10 empresas}
+\label{tab:calculo_mse}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Ticker} & \textbf{Empresa} & \textbf{Real ($y_i$)} & \textbf{Pred ($\hat{y}_i$)} & \textbf{Error ($e_i$)} & \textbf{$e_i^2$ (USD$^2$)} \\
+\midrule
+TSLA & Tesla, Inc. & \$336.87 & \$315.50 & +\$21.37 & 456.68 \\
+CSCO & Cisco Systems & \$111.61 & \$118.20 & -\$6.59 & 43.43 \\
+LVMUY & LVMH Moët Hen. & \$103.50 & \$98.75 & +\$4.75 & 22.56 \\
+BP & BP p.l.c. & \$43.41 & \$46.10 & -\$2.69 & 7.24 \\
+AMX & América Móvil & \$23.63 & \$22.15 & +\$1.48 & 2.19 \\
+CVX & Chevron Corp. & \$205.74 & \$219.80 & -\$14.06 & 197.68 \\
+ZLAB & Zai Lab Limited & \$25.57 & \$21.30 & +\$4.27 & 18.23 \\
+INFY & Infosys Limited & \$11.83 & \$13.50 & -\$1.67 & 2.79 \\
+NVS & Novartis AG & \$154.55 & \$149.20 & +\$5.35 & 28.62 \\
+JHX & James Hardie Ind. & \$29.29 & \$31.10 & -\$1.81 & 3.28 \\
+\midrule
+\multicolumn{5}{l}{\textbf{Suma de Errores Cuadráticos ($\sum_{i=1}^{10} e_i^2$):}} & \textbf{782.6980 $\text{USD}^2$} \\
+\multicolumn{5}{l}{\textbf{Error Cuadrático Medio (MSE):}} & \textbf{78.2698 $\text{USD}^2$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Desarrollo del Cálculo Paso a Paso}
+Aplicando formalmente la Ecuación \eqref{eq:formula_mse}:
+\begin{align*}
+\text{MSE} &= \frac{1}{10} \sum_{i=1}^{10} (y_i - \hat{y}_i)^2 \\[0.5em]
+           &= \frac{1}{10} \Big( (21.37)^2 + (-6.59)^2 + (4.75)^2 + \dots + (-1.81)^2 \Big) \\[0.5em]
+           &= \frac{1}{10} \Big( 456.68 + 43.43 + 22.56 + 7.24 + 2.19 \\
+           &\qquad\quad + 197.68 + 18.23 + 2.79 + 28.62 + 3.28 \Big) \\[0.5em]
+\text{MSE} &= \frac{782.6980}{10} = \mathbf{78.2698\text{ USD}^2}
+\end{align*}
+
+\begin{importante}
+\textbf{Análisis de sensibilidad a valores extremos:}
+Nótese que únicamente dos empresas, Tesla ($e_{\text{TSLA}}^2 = 456.68$) y Chevron ($e_{\text{CVX}}^2 = 197.68$), suman $654.36\text{ USD}^2$, lo cual representa el \textbf{83.6\% de todo el error acumulado} del modelo. El MSE penaliza agresivamente aquellos casos donde el modelo falló por un margen sustancial, forzando a los algoritmos de entrenamiento a priorizar la corrección de dichos puntos críticos.
+\end{importante}

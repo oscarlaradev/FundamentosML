@@ -1,0 +1,117 @@
+\chapter{Error Porcentual Absoluto Medio (MAPE) y Cuadro Comparativo}
+\label{Cap:Capitulo5}
+
+\section{Definición Conceptual del MAPE}
+
+El \textbf{Error Porcentual Absoluto Medio} (\emph{Mean Absolute Percentage Error}, MAPE) es una métrica de evaluación relativa y adimensional que expresa la magnitud del error de estimación como un porcentaje ponderado respecto al valor real observado \parencite{Hyndman2006}.
+
+\begin{definicion}
+El MAPE calcula el promedio de las discrepancias absolutas normalizadas por el valor real $y_i$, multiplicando el resultado por 100 para convertirlo a una escala porcentual. A diferencia de MAE, MSE y RMSE, el MAPE prescinde de unidades monetarias o físicas, permitiendo comparar modelos a través de distintos activos financieros y órdenes de magnitud dispares.
+\end{definicion}
+
+\section{Formulación Matemática Rigurosa}
+
+La definición formal del MAPE para $n$ observaciones con $y_i \neq 0$ viene dada por:
+\begin{equation}
+\text{MAPE} = \frac{100\%}{n} \sum_{i=1}^n \left| \frac{y_i - \hat{y}_i}{y_i} \right|
+\label{eq:formula_mape}
+\end{equation}
+
+El término dentro del sumatorio se conoce como el \textbf{Error Porcentual Absoluto Individual} ($\text{APE}_i$):
+\begin{equation}
+\text{APE}_i = \left| \frac{y_i - \hat{y}_i}{y_i} \right| \times 100\%
+\end{equation}
+
+\section{¿Cuándo se Aplica el MAPE?}
+
+El MAPE es ampliamente adoptado en la analítica de negocios y la dirección estratégica debido a las siguientes ventajas:
+\begin{enumerate}
+    \item \textbf{Interpretabilidad ejecutiva superior}: Afirmar ante una junta directiva que un modelo de valuación de activos tiene un ``MAPE del 7.66\%'' resulta inmediatamente comprensible para cualquier interesado de negocio, independientemente de su formación matemática.
+    \item \textbf{Comparabilidad entre escalas heterogéneas}: Permite contrastar la precisión del modelo al predecir activos de bajo precio (como Infosys a \$11.83 USD) contra acciones de alto valor de cotización (como Tesla a \$336.87 USD) bajo un mismo criterio adimensional normalizado.
+\end{enumerate}
+
+\begin{importante}
+\textbf{Limitaciones críticas y patologías del MAPE:}
+\begin{itemize}
+    \item \textbf{División por cero}: Si $y_i = 0$, la métrica queda indefinida ($\text{MAPE} \to \infty$). No es aplicable en series con valores nulos (e.g. utilidades netas en cero o flujo de caja cero).
+    \item \textbf{Asimetría de penalización}: Penaliza con mayor severidad las sobreestimaciones ($\hat{y}_i > y_i$) que las subestimaciones ($\hat{y}_i < y_i$). Por ejemplo, si $y_i = 100$ y $\hat{y}_i = 0$, el error es $100\%$; sin embargo, si $\hat{y}_i = 300$, el error porcentual se dispara al $200\%$.
+\end{itemize}
+\end{importante}
+
+\section{Aplicación Numérica al Caso de Negocios Globales}
+
+En la Tabla \ref{tab:calculo_mape} se presenta el cálculo de los errores porcentuales individuales para las 10 empresas del archivo \path{datos_negocios_globales_20260819.csv}.
+
+\begin{table}[H]
+\centering
+\caption{Cálculo del Error Porcentual Absoluto (MAPE) para 10 empresas}
+\label{tab:calculo_mape}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Ticker} & \textbf{Empresa} & \textbf{Real ($y_i$)} & \textbf{Pred ($\hat{y}_i$)} & \textbf{$|e_i|$ (USD)} & \textbf{APE (\%)} \\
+\midrule
+TSLA & Tesla, Inc. & \$336.87 & \$315.50 & \$21.37 & 6.34\% \\
+CSCO & Cisco Systems, Inc. & \$111.61 & \$118.20 & \$6.59 & 5.90\% \\
+LVMUY & LVMH Moët Hennessy & \$103.50 & \$98.75 & \$4.75 & 4.59\% \\
+BP & BP p.l.c. & \$43.41 & \$46.10 & \$2.69 & 6.20\% \\
+AMX & América Móvil & \$23.63 & \$22.15 & \$1.48 & 6.26\% \\
+CVX & Chevron Corporation & \$205.74 & \$219.80 & \$14.06 & 6.83\% \\
+ZLAB & Zai Lab Limited & \$25.57 & \$21.30 & \$4.27 & 16.70\% \\
+INFY & Infosys Limited & \$11.83 & \$13.50 & \$1.67 & 14.12\% \\
+NVS & Novartis AG & \$154.55 & \$149.20 & \$5.35 & 3.46\% \\
+JHX & James Hardie Industries & \$29.29 & \$31.10 & \$1.81 & 6.18\% \\
+\midrule
+\multicolumn{5}{l}{\textbf{Suma de Errores Porcentuales ($\sum_{i=1}^{10} \text{APE}_i$):}} & \textbf{76.5885\%} \\
+\multicolumn{5}{l}{\textbf{Error Porcentual Absoluto Medio (MAPE):}} & \textbf{7.6589\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Desarrollo del Cálculo Paso a Paso}
+Sustituyendo los valores en la Ecuación \eqref{eq:formula_mape}:
+\begin{align*}
+\text{MAPE} &= \frac{1}{10} \Big( 6.34\% + 5.90\% + 4.59\% + 6.20\% + 6.26\% \\
+            &\qquad + 6.83\% + 16.70\% + 14.12\% + 3.46\% + 6.18\% \Big) \\[0.5em]
+\text{MAPE} &= \frac{76.5885\%}{10} = \mathbf{7.6589\%}
+\end{align*}
+
+\begin{observacion}
+\textbf{Contraste crucial entre MAE y MAPE:}
+Nótese que Tesla presentó el mayor error absoluto de todo el conjunto (\$21.37 USD), pero en términos relativos su APE fue de tan solo \textbf{6.34\%} debido al alto valor base de su cotización. Por el contrario, Zai Lab Limited tuvo un error monetario de apenas \$4.27 USD, pero debido a que su precio real es de solo \$25.57 USD, su desvío relativo trepó al \textbf{16.70\%}. Esto evidencia cómo el MAPE resalta ineficiencias relativas en activos de bajo costo.
+\end{observacion}
+
+\section{Cuadro Comparativo Integrador de Métricas de Regresión}
+
+Para consolidar la investigación y proporcionar una guía de ingeniería de datos para la Facultad de Ingeniería Tampico, en la Tabla \ref{tab:cuadro_comparativo_maestro} se sintetizan las propiedades matemáticas, operativas y estratégicas de las cuatro métricas analizadas.
+
+\begin{table}[H]
+\centering
+\caption{Cuadro comparativo maestro de métricas de regresión}
+\label{tab:cuadro_comparativo_maestro}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\linewidth}{l c c Y Y Y}
+\toprule
+\textbf{Métrica} & \textbf{Fórmula} & \textbf{Unidad} & \textbf{Sensibilidad} & \textbf{Interpretación} & \textbf{Uso Sugerido} \\
+\midrule
+\textbf{MAE} & $\frac{1}{n} \sum |e_i|$ & USD & \textbf{Baja}: Lineal ante desvíos atípicos. & Directa: Desvío monetario real. & Presupuestos y datos con ruido u outliers. \\
+\addlinespace
+\textbf{MSE} & $\frac{1}{n} \sum e_i^2$ & $\text{USD}^2$ & \textbf{Muy Alta}: Castigo cuadrático severo. & Baja: Escala dimensional artificial. & Función de costo (SGD, mínimos cuadrados). \\
+\addlinespace
+\textbf{RMSE} & $\sqrt{\frac{1}{n} \sum e_i^2}$ & USD & \textbf{Alta}: Penaliza errores sustanciales. & Buena: Desvío estándar en escala real. & Gestión de riesgo y validación final. \\
+\addlinespace
+\textbf{MAPE} & $\frac{100\%}{n} \sum \left|\frac{e_i}{y_i}\right|$ & $\%$ & \textbf{Asimétrica}: Crítica si $y_i \approx 0$. & Ejecutiva: Porcentaje relativo claro. & Reportes directivos y escalas dispares. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusiones y Criterio de Selección Estratégica}
+
+A partir de la experimentación analítica sobre los datos corporativos, se desprenden las siguientes recomendaciones para proyectos de Ciencia de Datos e Inteligencia Artificial:
+\begin{itemize}
+    \item \textbf{Fase de Entrenamiento / Optimización}: Se debe utilizar \textbf{MSE} como función de pérdida (\emph{loss function}) debido a su superficie convexa y diferenciable.
+    \item \textbf{Fase de Validación y Diagnóstico Técnico}: Se debe contrastar la dupla \textbf{RMSE vs. MAE}. Si $\text{RMSE} \approx \text{MAE}$, los errores son uniformes; si $\text{RMSE} \gg \text{MAE}$ (como los \$8.85 vs \$6.40 observados), el modelo padece de volatilidad e inestabilidad en activos atípicos.
+    \item \textbf{Fase de Reporte Ejecutivo}: Se debe comunicar el desempeño mediante \textbf{MAPE} (para entendimiento transversal en comités de inversión) complementado con el \textbf{MAE} (para la cuantificación directa en dólares del impacto financiero).
+\end{itemize}

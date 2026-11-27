@@ -1,0 +1,131 @@
+\chapter{Arquitectura Computacional, Código Fuente y Desglose}
+\label{Cap:Arquitectura_Codigo}
+
+En este capítulo se expone la implementación informática del flujo completo de experimentación, estructurada en el script \texttt{generar\_y\_evaluar.py}. Siguiendo las directrices pedagógicas de la materia, el código fue programado para maximizar su claridad sintáctica y legibilidad para estudiantes que inician en el desarrollo de soluciones de Inteligencia Artificial, sin sacrificar el rigor algorítmico.
+
+\section{Código Fuente Completo (\texttt{generar\_y\_evaluar.py})}
+
+En el Listado \ref{lst:codigo_completo_py} se reproduce la totalidad del script implementado en el entorno de desarrollo.
+
+\begin{lstlisting}[language=Python, style=icdiapython, caption={Script en Python para generación de datos, partición 80/20 y evaluación de modelos.}, label={lst:codigo_completo_py}]
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.linear_model import LogisticRegression
+
+np.random.seed(42)
+
+# Crear datos de prueba (100 empresas)
+total_empresas = 100
+
+inversion = np.random.normal(loc=100, scale=30, size=total_empresas)
+marketing = np.random.normal(loc=20, scale=10, size=total_empresas)
+empleados = np.random.randint(low=5, high=50, size=total_empresas)
+deuda = np.random.normal(loc=50, scale=20, size=total_empresas)
+
+# Logica para definir si la empresa es exitosa
+puntaje_exito = (inversion * 0.4) + (marketing * 0.6) - (deuda * 0.5)
+promedio = np.median(puntaje_exito)
+
+lista_clases = []
+for puntaje in puntaje_exito:
+    if puntaje > promedio:
+        lista_clases.append('Exitoso')
+    else:
+        lista_clases.append('Fracaso')
+
+tabla_completa = pd.DataFrame({
+    'Inversion_Inicial_kUSD': np.round(inversion, 2),
+    'Gasto_Marketing_kUSD': np.round(marketing, 2),
+    'Num_Empleados': empleados,
+    'Nivel_Deuda_kUSD': np.round(deuda, 2),
+    'Clase': lista_clases
+})
+
+tabla_completa.to_csv('Dataset_Completo.csv', index=False)
+
+# Dividir en entrenamiento (80) y prueba (20)
+X = tabla_completa.drop('Clase', axis=1)
+y = tabla_completa['Clase']
+
+X_entrenamiento, X_prueba, y_entrenamiento, y_prueba = train_test_split(
+    X, y, test_size=0.20, random_state=42
+)
+
+tabla_entrenamiento = pd.concat([X_entrenamiento, y_entrenamiento], axis=1)
+tabla_prueba = pd.concat([X_prueba, y_prueba], axis=1)
+
+tabla_entrenamiento.to_csv('Dataset_Entrenamiento_80.csv', index=False)
+tabla_prueba.to_csv('Dataset_Prueba_20.csv', index=False)
+
+# Entrenar y evaluar modelos
+total_registros_prueba = len(y_prueba)
+
+# KNN
+modelo_knn = KNeighborsClassifier(n_neighbors=5)
+modelo_knn.fit(X_entrenamiento, y_entrenamiento)
+predicciones_knn = modelo_knn.predict(X_prueba)
+
+aciertos_knn = sum(predicciones_knn == y_prueba)
+eficiencia_knn = aciertos_knn / total_registros_prueba
+
+print(f"--- RESULTADOS DEL MODELO KNN ---")
+print(f"Aciertos: {aciertos_knn} de {total_registros_prueba}")
+print(f"Eficiencia (Accuracy): {eficiencia_knn * 100}%\n")
+
+# Regresion Logistica
+modelo_logistico = LogisticRegression()
+modelo_logistico.fit(X_entrenamiento, y_entrenamiento)
+predicciones_logistico = modelo_logistico.predict(X_prueba)
+
+aciertos_logistico = sum(predicciones_logistico == y_prueba)
+eficiencia_logistico = aciertos_logistico / total_registros_prueba 
+
+print(f"--- RESULTADOS DEL MODELO REGRESION LOGISTICA ---")
+print(f"Aciertos: {aciertos_logistico} de {total_registros_prueba}")
+print(f"Eficiencia (Accuracy): {eficiencia_logistico * 100}%")
+\end{lstlisting}
+
+\section{Diccionario de Correspondencia Teórico-Computacional}
+
+En la Tabla \ref{tab:mapeo_codigo} se vinculan formalmente los métodos y variables del código con los conceptos matemáticos del aprendizaje automático \parencite{Pedregosa2011}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Mapeo entre API de Python / Scikit-Learn y conceptos teóricos de Machine Learning.}
+\label{tab:mapeo_codigo}
+\begin{tabularx}{\linewidth}{llp{2.3cm}Y}
+\toprule
+\textbf{Elemento en Código} & \textbf{Estructura} & \textbf{Símbolo Formal} & \textbf{Significado en Machine Learning} \\
+\midrule
+\texttt{np.random.seed(42)} & Función & Semilla $\mathcal{S}_0$ & Inicialización del generador pseudoaleatorio determinista. \\
+\texttt{inversion, marketing...} & \texttt{ndarray} & Variables $X_j \sim \mathcal{D}_j$ & Generación sintética de los cuatro atributos predictivos. \\
+\texttt{puntaje\_exito > promedio} & Bucle & Umbral $\theta = \operatorname{Med}(S)$ & Función latente de solvencia y partición de la variable objetivo. \\
+\texttt{train\_test\_split(...)} & Función & $\mathcal{D} \to \mathcal{D}_{\text{train}} \cup \mathcal{D}_{\text{test}}$ & Partición \textit{Hold-Out} con $80\%$ de ajuste y $20\%$ de evaluación. \\
+\texttt{KNeighborsClassifier(5)} & Objeto & Estimador $\mathcal{M}_{\text{KNN}}$ & Clasificador por votación mayoritaria sobre $k=5$ vecinos euclidianos. \\
+\texttt{LogisticRegression()} & Objeto & Estimador $\mathcal{M}_{\text{LR}}$ & Modelo lineal con función sigmoide y regularización $\ell_2$. \\
+\texttt{modelo.fit(X\_train, y\_train)} & Método & $\arg\min_{\Theta} \mathcal{J}(\Theta)$ & Fase de entrenamiento sobre el subconjunto de 80 empresas. \\
+\texttt{modelo.predict(X\_prueba)} & Método & $\hat{y}_i = h(\mathbf{x}_i)$ & Inferencia sobre las 20 empresas de prueba. \\
+\texttt{aciertos / total} & Expresión & $\text{Acc} = \frac{\sum \mathbb{I}(\hat{y}=y)}{N_{\text{test}}}$ & Métrica empírica de eficiencia / exactitud solicitada. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Desglose Operacional por Fases de Ejecución}
+
+El diseño computacional fue estructurado en cuatro bloques modulares que garantizan trazabilidad absoluta:
+
+\subsection{Fase 1: Generación de la Población Sintética (Líneas 1--36)}
+Se invoca la biblioteca \textsf{NumPy} para generar vectores independientes correspondientes a las variables gaussianas (\texttt{inversion}, \texttt{marketing}, \texttt{deuda}) y uniforme entera (\texttt{empleados}). Se calcula el vector ponderado \texttt{puntaje\_exito} conforme a la Ecuación \eqref{eq:score_negocio} y se computa la mediana muestral mediante \texttt{np.median}. Con ello, una iteración sencilla categoriza cada registro en \texttt{'Exitoso'} o \texttt{'Fracaso'}, ensamblando un objeto \texttt{DataFrame} de \textsf{Pandas} y exportándolo al archivo \texttt{Dataset\_Completo.csv}.
+
+\subsection{Fase 2: Partición Controlada de Datos (Líneas 38--49)}
+La variable objetivo se extrae y aísla de las variables regresoras con \texttt{tabla\_completa.drop('Clase', axis=1)}. Mediante la función \texttt{train\_test\_split} de \textsf{scikit-learn}, se segregan exactamente 80 registros para entrenamiento y 20 para prueba, garantizando que ambos subconjuntos se exporten a archivos CSV independientes (\texttt{Dataset\_Entrenamiento\_80.csv} y \texttt{Dataset\_Prueba\_20.csv}).
+
+\subsection{Fase 3: Inducción y Evaluación del Modelo KNN (Líneas 51--65)}
+Se instancia \texttt{KNeighborsClassifier(n\_neighbors=5)}. Al invocar \texttt{fit(X\_entrenamiento, y\_entrenamiento)}, el algoritmo almacena la estructura métrica de las 80 instancias. Con \texttt{predict(X\_prueba)}, calcula la distancia euclidiana de cada una de las 20 empresas de prueba hacia las 80 empresas de entrenamiento, emitiendo la etiqueta mayoritaria. Se suman las coincidencias exactas con \texttt{y\_prueba} y se calcula la eficiencia porcentual.
+
+\subsection{Fase 4: Inducción y Evaluación de Regresión Logística (Líneas 67--78)}
+Se instancia \texttt{LogisticRegression()}, ajustando el vector de pesos $\mathbf{w}$ y el sesgo $b$ mediante el optimizador L-BFGS. Las probabilidades predichas se contrastan contra el umbral $0.5$ para clasificar los 20 registros de validación. Finalmente, la consola imprime de manera legible y estructurada los aciertos y el porcentaje de eficiencia de ambos modelos.

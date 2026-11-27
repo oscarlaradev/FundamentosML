@@ -1,0 +1,80 @@
+\chapter{Contextualización de la Problemática y Evaluación en Regresión}
+\label{Cap:Capitulo1}
+
+\section{Introducción al Problema en Ciencia de Datos de Negocios}
+
+En el ámbito de la Ciencia de Datos y la Inteligencia Artificial aplicada a las finanzas y la analítica corporativa, uno de los desafíos medulares reside en la estimación de variables continuas asociadas al desempeño bursátil y valor de mercado de las organizaciones. A diferencia de las tareas de clasificación (donde el objetivo es asignar etiquetas discretas), la regresión busca predecir cantidades cuantitativas con infinitos grados de precisión numérica.
+
+La problemática concreta de este estudio aborda la modelación predictiva del precio actual por acción (\texttt{precio\_actual} en USD) para corporaciones multinacionales a partir de sus fundamentales económico-financieros, tales como el flujo operativo, los ingresos totales, el múltiplo precio-beneficio (\texttt{pe\_ratio\_ttm}), el margen de utilidad y los niveles de apalancamiento.
+
+Para este propósito, se utiliza la instancia empírica provista en el archivo \texttt{datos\_negocios\_globales\_20260819.csv}, la cual contiene el perfil detallado de 111 firmas globales pertenecientes a diversos sectores industriales (tecnología, energía, salud, bienes de consumo cíclico y telecomunicaciones).
+
+\section{Formulación Matemática del Problema de Regresión}
+
+Sea una muestra de datos conformada por $n$ empresas observadas:
+\begin{equation}
+\mathcal{D} = \left\{ (\mathbf{x}_1, y_1), (\mathbf{x}_2, y_2), \dots, (\mathbf{x}_n, y_n) \right\}
+\end{equation}
+
+donde:
+\begin{itemize}
+    \item $\mathbf{x}_i \in \mathbb{R}^d$ representa el vector de características de la $i$-ésima empresa (indicadores contables y de mercado).
+    \item $y_i \in \mathbb{R}$ es el valor continuo real (Ground Truth) del precio de la acción.
+    \item $\hat{y}_i = f(\mathbf{x}_i; \boldsymbol{\theta})$ denota la estimación o predicción emitida por el modelo de Inteligencia Artificial parametrizado por $\boldsymbol{\theta}$.
+\end{itemize}
+
+El residuo o error individual correspondiente a la empresa $i$ se define estrictamente como la diferencia algebraica:
+\begin{equation}
+e_i = y_i - \hat{y}_i
+\label{eq:residuo_individual}
+\end{equation}
+
+\begin{observacion}
+Un residuo positivo ($e_i > 0$) implica una \textbf{subestimación} del activo por parte del modelo ($y_i > \hat{y}_i$), mientras que un residuo negativo ($e_i < 0$) refleja una \textbf{sobreestimación} ($y_i < \hat{y}_i$).
+\end{observacion}
+
+\section{La Insuficiencia del Error Medio Simple}
+
+Si intentáramos evaluar la calidad global del modelo promediando directamente los residuos con signo:
+\begin{equation}
+\text{Error Medio} = \frac{1}{n} \sum_{i=1}^n (y_i - \hat{y}_i)
+\end{equation}
+
+ocurre el fenómeno patológico de la \textbf{cancelación mutua}. Por ejemplo, si el modelo sobreestima una empresa por $+50$ USD y subestima otra por $-50$ USD, la suma resultaría en cero, sugiriendo falsamente un modelo perfecto a pesar de cometer equivocaciones descomunales en la práctica.
+
+Por tal motivo, la literatura de aprendizaje supervisado \parencite{Hastie2009, Chicco2021} establece el empleo de transformaciones que garanticen que todos los desvíos sumen magnitud positiva. Las cuatro alternativas más prominentes son:
+\begin{enumerate}
+    \item \textbf{MAE (Mean Absolute Error)}: Promedio de magnitudes absolutas.
+    \item \textbf{MSE (Mean Squared Error)}: Promedio de errores al cuadrado.
+    \item \textbf{RMSE (Root Mean Squared Error)}: Raíz del promedio cuadrático.
+    \item \textbf{MAPE (Mean Absolute Percentage Error)}: Promedio de errores relativos porcentuales.
+\end{enumerate}
+
+\section{Datos de Referencia Empleados en los Ejemplos}
+
+Para que las demostraciones de los capítulos posteriores sean transparentes, comparables y plenamente auditables, se ha extraído un subconjunto representativo de 10 empresas globales a partir de la instancia provista, reflejando tanto firmas de alta cotización como empresas de mediana escala, tal como se muestra en la Tabla \ref{tab:empresas_muestra}.
+
+\begin{table}[H]
+\centering
+\caption{Muestra de empresas globales y precios evaluados (en USD)}
+\label{tab:empresas_muestra}
+\small
+\begin{tabularx}{\linewidth}{l Y l r}
+\toprule
+\textbf{Ticker} & \textbf{Empresa} & \textbf{Sector} & \textbf{Precio Real ($y_i$)} \\
+\midrule
+TSLA & Tesla, Inc. & Consumer Cyclical & \$336.87 \\
+CSCO & Cisco Systems, Inc. & Technology & \$111.61 \\
+LVMUY & LVMH Moët Hennessy & Consumer Cyclical & \$103.50 \\
+BP & BP p.l.c. & Energy & \$43.41 \\
+AMX & América Móvil & Telecom Services & \$23.63 \\
+CVX & Chevron Corporation & Energy & \$205.74 \\
+ZLAB & Zai Lab Limited & Healthcare & \$25.57 \\
+INFY & Infosys Limited & Technology & \$11.83 \\
+NVS & Novartis AG & Healthcare & \$154.55 \\
+JHX & James Hardie Industries & Basic Materials & \$29.29 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A partir de este marco, en los capítulos subsiguientes se detalla formalmente cada una de las métricas de error.

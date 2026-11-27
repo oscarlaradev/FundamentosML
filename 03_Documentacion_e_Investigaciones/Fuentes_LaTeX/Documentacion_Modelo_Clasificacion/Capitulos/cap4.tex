@@ -1,0 +1,61 @@
+\chapter{Estructuración de Algoritmos y Pseudocódigo}
+\label{Cap:Algoritmos_Pseudocodigo}
+
+En las disciplinas de Inteligencia Artificial y Ciencia de Datos, la formalización de algoritmos mediante pseudocódigo estructurado permite comunicar la lógica computacional con independencia del lenguaje de programación final (Python, Julia, C++ o R).
+
+\section{Configuración y Directivas del Entorno \texttt{algorithm}}
+
+La plantilla incorpora los paquetes \textsf{algorithm} y \textsf{algpseudocode}, configurados en español para mostrar automáticamente los encabezados \textbf{Entrada:} y \textbf{Salida:} junto con la numeración secuencial de instrucciones.
+
+\section{Ejemplo Completo: Metaheurística Constructiva GRASP}
+
+En el Algoritmo \ref{alg:procedimiento_grasp} se modela el procedimiento maestro de la metaheurística \emph{Greedy Randomized Adaptive Search Procedure} (GRASP) aplicada a problemas de optimización de rutas combinatorias \parencite{Garcia2024}.
+
+\begin{algorithm}[H]
+\caption{Procedimiento General de Optimización Heurística GRASP}
+\label{alg:procedimiento_grasp}
+\begin{algorithmic}[1]
+    \Require Conjunto de instancias $\mathcal{I}$, parámetro de aleatoriedad $\beta \in [0,1]$, tiempo límite $T_{\max}$
+    \Ensure Mejor solución global encontrada $S^*$ con costo $f(S^*)$
+    
+    \State $S^* \gets \emptyset$, \quad $f^* \gets \infty$
+    \State $t_{\text{inicio}} \gets \text{TiempoActual}()$
+    
+    \While{$(\text{TiempoActual}() - t_{\text{inicio}}) < T_{\max}$}
+        \State \Comment{\textbf{Fase 1:} Construcción semialeatoria}
+        \State $S \gets \text{InicializarSolucionVacia}()$
+        \While{$S$ no represente una solución factible}
+            \State $\text{RCL} \gets \text{ConstruirListaCandidatos}(S, \beta)$
+            \State $c \gets \text{SeleccionarElementoAleatorio}(\text{RCL})$
+            \State $S \gets S \cup \{c\}$
+        \EndWhile
+        
+        \State \Comment{\textbf{Fase 2:} Búsqueda local por descenso}
+        \State $S' \gets \text{BusquedaLocal}(S)$
+        
+        \If{$f(S') < f^*$}
+            \State $S^* \gets S'$
+            \State $f^* \gets f(S')$
+        \EndIf
+    \EndWhile
+    
+    \State \Return $S^*$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Buenas Prácticas de Notación Algorítmica}
+
+Al formular algoritmos para entregas académicas, considere las siguientes recomendaciones:
+
+\begin{enumerate}[\bfseries 1.]
+    \item \textbf{Asignación unificada}: Utilice siempre el operador flecha (\texttt{\textbackslash gets} $\gets$) para la mutación de estado o asignación de variables.
+    \item \textbf{Comentarios explicativos}: Introduzca aclaraciones concisas empleando \texttt{\textbackslash Comment\{...\}} para delimitar etapas conceptuales clave.
+    \item \textbf{Nombres de funciones}: Escriba las llamadas a subrutinas con tipografía matemática con serifas o versalitas claras (e.g. $\text{BusquedaLocal}()$).
+\end{enumerate}
+
+\begin{definicion}[title=Definición: Complejidad Asintótica Temporal]
+Sea $n = |\mathcal{I}|$ el cardinal del conjunto de entrada. Si la fase constructiva ejecuta $n$ iteraciones y la evaluación de la RCL demanda tiempo $\mathcal{O}(n \log n)$, la cota superior del Algoritmo \ref{alg:procedimiento_grasp} por iteración se clasifica como:
+\begin{equation}
+\mathcal{T}(n) \in \mathcal{O}(n^2 \log n)
+\end{equation}
+\end{definicion}

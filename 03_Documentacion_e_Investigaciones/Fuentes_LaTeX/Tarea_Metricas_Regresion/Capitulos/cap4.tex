@@ -1,0 +1,79 @@
+\chapter{Raíz del Error Cuadrático Medio (RMSE)}
+\label{Cap:Capitulo4}
+
+\section{Definición Conceptual del RMSE}
+
+La \textbf{Raíz del Error Cuadrático Medio} (\emph{Root Mean Squared Error}, RMSE) surge como la solución natural y matemática a la deficiencia dimensional del MSE. Al calcular la raíz cuadrada del promedio de los desvíos cuadráticos, el RMSE reinserta la métrica en la misma escala física y monetaria de la variable original evaluada \parencite{Hodson2022}.
+
+\begin{definicion}
+El RMSE corresponde a la norma euclidiana (norma $L_2$) del vector de residuos normalizada por la raíz del número de observaciones:
+\begin{equation}
+\text{RMSE} = \frac{1}{\sqrt{n}} \|\mathbf{y} - \hat{\mathbf{y}}\|_2 = \sqrt{\text{MSE}}
+\end{equation}
+Permite evaluar la desviación estándar de los residuos no explicados por el modelo de regresión.
+\end{definicion}
+
+\section{Formulación Matemática Rigurosa}
+
+La expresión analítica del RMSE viene dada por:
+\begin{equation}
+\text{RMSE} = \sqrt{ \frac{1}{n} \sum_{i=1}^n (y_i - \hat{y}_i)^2 }
+\label{eq:formula_rmse}
+\end{equation}
+
+cuyo desglose operacional consta de:
+\begin{itemize}
+    \item $n$: Tamaño muestral de observaciones analizadas ($n \in \mathbb{N}$).
+    \item $(y_i - \hat{y}_i)^2$: Cuadrado de las diferencias individuales, conservando la propiedad de sobrepenalización de grandes desvíos.
+    \item $\frac{1}{n} \sum_{i=1}^n$: Cálculo de la media cuadrática.
+    \item $\sqrt{\dots}$: Transformación monótona no lineal que restaura la escala de medida original de la variable dependiente (dólares estadounidenses, USD).
+\end{itemize}
+
+\section{¿Cuándo se Aplica el RMSE?}
+
+El RMSE es preferido en aplicaciones de analítica predictiva y modelos de aprendizaje supervisado bajo las siguientes premisas:
+\begin{enumerate}
+    \item \textbf{Monetización directa con castigo a errores grandes}: Permite a directivos financieros comprender el desvío en dólares (a diferencia del MSE), pero asegurando que los errores graves impacten con mayor severidad en el puntaje final que en el MAE.
+    \item \textbf{Supuesto de normalidad en los errores}: Cuando los residuos $e_i \sim \mathcal{N}(0, \sigma^2)$ siguen una distribución gaussiana, el RMSE coincide matemáticamente con la estimación de la desviación típica del error, constituyendo el estimador de máxima verosimilitud óptimo \parencite{Willmott2005}.
+    \item \textbf{Diagnóstico de dispersión mediante la relación RMSE / MAE}: Por la desigualdad de Jensen, siempre se satisface la relación fundamental:
+    \begin{equation}
+    \text{RMSE} \ge \text{MAE}
+    \end{equation}
+    donde la igualdad se verifica única y exclusivamente cuando todos los errores tienen la misma magnitud absoluta ($|e_1| = |e_2| = \dots = |e_n|$). Mientras mayor sea la discrepancia $\text{RMSE} - \text{MAE}$, mayor es la presencia de errores atípicos de alta magnitud en el conjunto de prueba.
+\end{enumerate}
+
+\section{Aplicación Numérica al Caso de Negocios Globales}
+
+Partiendo de la suma de errores cuadráticos obtenida en el Capítulo \ref{Cap:Capitulo3} a partir del dataset \texttt{datos\_negocios\_globales\_20260819.csv}, calculamos el RMSE del modelo predictivo bursátil.
+
+\begin{table}[H]
+\centering
+\caption{Consolidado del cálculo de RMSE frente a MSE y MAE}
+\label{tab:calculo_rmse}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccl}
+\toprule
+\textbf{Etapa de Cálculo} & \textbf{Expresión} & \textbf{Valor} & \textbf{Unidad} \\
+\midrule
+Suma de Errores Cuadráticos & $\sum_{i=1}^{10} (y_i - \hat{y}_i)^2$ & 782.6980 & $\text{USD}^2$ \\
+Error Cuadrático Medio (MSE) & $\frac{1}{10} \sum e_i^2$ & 78.2698 & $\text{USD}^2$ \\
+Raíz del Error Cuadrático (RMSE) & $\sqrt{\text{MSE}}$ & \textbf{8.8470} & \textbf{USD} \\
+\midrule
+Error Absoluto Medio (MAE) & $\frac{1}{10} \sum |e_i|$ & \textbf{6.4040} & \textbf{USD} \\
+Brecha de Dispersión ($\Delta$) & $\text{RMSE} - \text{MAE}$ & \textbf{2.4430} & \textbf{USD} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Desarrollo del Cálculo Paso a Paso}
+Sustituyendo el valor del MSE en la Ecuación \eqref{eq:formula_rmse}:
+\begin{align*}
+\text{RMSE} &= \sqrt{ \frac{782.6980}{10} } = \sqrt{ 78.2698 } \\[0.5em]
+\text{RMSE} &= \mathbf{8.8470\text{ USD}}
+\end{align*}
+
+\begin{ejemplo}
+\textbf{Interpretación comparativa para la toma de decisiones:}
+El modelo arroja un MAE de \$6.40 USD frente a un RMSE de \$8.85 USD. Dado que $\text{RMSE} > \text{MAE}$ con una brecha de \$2.44 USD, el analista de Ciencia de Datos concluye de inmediato que la distribución de errores no es uniforme: existen empresas con desvíos notorios (como Tesla con +\$21.37 USD y Chevron con -\$14.06 USD) que incrementan el riesgo predictivo. En un entorno bancario o de fondos de cobertura, el RMSE de \$8.85 USD debe considerarse como la cota de volatilidad adversa promedio para el dimensionamiento del capital de riesgo.
+\end{ejemplo}

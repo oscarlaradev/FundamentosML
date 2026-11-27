@@ -1,0 +1,57 @@
+\chapter{Aplicación Empírica sobre el Dataset de Negocios}
+\label{Cap:Aplicacion_Outliers}
+
+Para validar ambos métodos en Python, se analizaron las cinco métricas cuantitativas principales de \texttt{datos\_negocios\_globales\_20260819.csv} ($N = 111$).
+
+\section{Resultados de Detección por IQR y Z-Score}
+
+La Tabla \ref{tab:outliers_negocios} presenta los cuartiles, límites de Tukey y el conteo de valores atípicos detectados por ambos enfoques.
+
+\begin{table}[H]
+\centering
+\caption{Detección comparativa de outliers en \texttt{datos\_negocios\_globales\_20260819.csv}.}
+\label{tab:outliers_negocios}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Variable} & \textbf{$Q_1$} & \textbf{$Q_3$} & \textbf{$IQR$} & \textbf{Límite Sup. ($L_{\sup}$)} & \textbf{Outliers IQR} & \textbf{$|z| > 2.5$} \\
+\midrule
+\texttt{precio\_actual} & 24.60 & 202.66 & 178.06 & 469.75 & 7 & 3 \\
+\texttt{volumen\_promedio} & 1.23M & 8.74M & 7.51M & 20.01M & 16 & 2 \\
+\texttt{margen\_bruto} & 0.165 & 0.574 & 0.409 & 1.187 & 0 & 0 \\
+\texttt{crecimiento\_ingresos} & 0.064 & 0.206 & 0.142 & 0.419 & 11 & 4 \\
+\texttt{margen\_utilidad\_neto} & 0.056 & 0.265 & 0.209 & 0.578 & 3 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{Images/outliers_iqr_zscore.png}
+\caption{Contraste entre la regla IQR de Tukey y la distribución de puntuación Z para \texttt{precio\_actual}.}
+\label{fig:outliers_iqr_z}
+\end{figure}
+
+\section{Implementación Reproducible en Python}
+
+\begin{lstlisting}[style=icdiapython, caption={Cálculo automatizado de cuartiles, límites IQR y Z-Score en Python.}, label={lst:outliers_py}]
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv("datos_negocios_globales_20260819.csv")
+s = df["precio_actual"].dropna()
+
+q1, q3 = np.percentile(s, [25, 75])
+iqr = q3 - q1
+lim_inf, lim_sup = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+outliers_iqr = s[(s < lim_inf) | (s > lim_sup)]
+
+z = (s - s.mean()) / s.std(ddof=0)
+outliers_z = s[np.abs(z) > 2.5]
+print("Outliers IQR:", len(outliers_iqr), "| Outliers |z|>2.5:", len(outliers_z))
+\end{lstlisting}
+
+\begin{ejemplo}
+En \texttt{volumen\_promedio}, la fuerte asimetría derecha provoca que $\sigma = 20.02\text{M}$ sea casi el doble de la media ($\mu = 10.01\text{M}$), ocultando 14 de los 16 valores atípicos bajo el criterio de Z-Score, mientras que el criterio robusto IQR identifica claramente las 16 empresas de mayor liquidez bursátil. En contraste, \texttt{margen\_bruto} se encuentra acotado en $[0, 0.894]$ y no presenta ningún outlier bajo ninguno de los dos criterios.
+\end{ejemplo}

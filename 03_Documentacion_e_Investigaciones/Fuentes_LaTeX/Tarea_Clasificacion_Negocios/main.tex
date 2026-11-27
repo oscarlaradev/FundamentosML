@@ -1,0 +1,658 @@
+\documentclass[oneside,11pt]{book}
+
+%=========================================================================
+% CONFIGURACIÓN DE PÁGINA Y MÁRGENES
+%=========================================================================
+\usepackage[
+    paperwidth=17cm,
+    paperheight=22.5cm,
+    top=2.4cm,
+    bottom=2.4cm,
+    left=2.5cm,
+    right=2.2cm,
+    headheight=26pt,
+    footskip=1.3cm
+]{geometry}
+
+\emergencystretch=3em
+\hbadness=10000
+\vbadness=10000
+
+%=========================================================================
+% TIPOGRAFÍA PREMIUM (Latin Modern + sans-serif Helvetica-like)
+%=========================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+%=========================================================================
+% PALETA DE COLORES INSTITUCIONAL ICDIA-UAT
+%=========================================================================
+\usepackage{xcolor}
+\definecolor{IcdiaDark}{HTML}{003366}      % Azul oscuro UAT
+\definecolor{IcdiaBlue}{HTML}{1A5276}      % Azul medio
+\definecolor{IcdiaAccent}{HTML}{2E86C1}    % Azul claro acento
+\definecolor{IcdiaAccentLight}{HTML}{A9CCE3} % Azul claro fondo suave
+\definecolor{IcdiaLight}{HTML}{EBF5FB}     % Azul muy claro
+\definecolor{IcdiaTeal}{HTML}{0E6655}      % Verde teal
+\definecolor{IcdiaTealLight}{HTML}{E8F8F5} % Verde teal fondo
+\definecolor{IcdiaOrange}{HTML}{BA4A00}    % Naranja
+\definecolor{IcdiaOrangeLight}{HTML}{FEF9E7}  % Naranja fondo
+\definecolor{IcdiaRed}{HTML}{922B21}       % Rojo
+\definecolor{IcdiaRedLight}{HTML}{FDEDEC}  % Rojo fondo
+\definecolor{IcdiaGray}{HTML}{566573}      % Gris para procedimientos
+\definecolor{IcdiaGrayLight}{HTML}{F2F3F4} % Gris fondo
+\definecolor{IcdiaRule}{HTML}{B2BEC3}      % Gris claro para reglas
+\definecolor{ChapterNum}{HTML}{1A5276}     % Color numeración capítulo
+
+%=========================================================================
+% PAQUETES BÁSICOS Y MATEMÁTICOS
+%=========================================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{lastpage}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{enumerate}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{Img/}{Images/}}
+\usepackage{soul}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage{colortbl}
+\usepackage[many]{tcolorbox}
+\tcbuselibrary{skins,breakable,theorems}
+
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\lstdefinestyle{icdiapython}{
+    backgroundcolor=\color{IcdiaGrayLight},
+    commentstyle=\color{IcdiaTeal}\itshape,
+    keywordstyle=\color{IcdiaDark}\bfseries,
+    numberstyle=\tiny\color{IcdiaGray},
+    stringstyle=\color{IcdiaOrange},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=7pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=lines,
+    rulecolor=\color{IcdiaAccent},
+    xleftmargin=1.5em,
+    framexleftmargin=1.5em
+}
+
+%=========================================================================
+% TITLESEC — ENCABEZADOS DE CAPÍTULO Y SECCIÓN PREMIUM
+%=========================================================================
+\usepackage{titlesec}
+
+% Capítulo: barra izquierda de color + número grande + título
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries}
+  {}
+  {0pt}
+  {%
+    \begin{tcolorbox}[
+      enhanced,
+      sharp corners,
+      colback=IcdiaDark,
+      colframe=IcdiaDark,
+      boxrule=0pt,
+      arc=0mm,
+      left=5mm, right=5mm, top=4mm, bottom=4mm,
+      width=\linewidth,
+      fontupper=\color{white}\huge\bfseries\sffamily
+    ]
+    \ifnum\value{chapter}>0
+      {\fontsize{36}{36}\selectfont\color{white!40!IcdiaDark}\thechapter\quad}%
+    \fi
+  }
+  [\end{tcolorbox}\vspace{-4pt}]
+
+\titlespacing*{\chapter}{0pt}{-14pt}{20pt}
+
+% Sección: línea lateral azul + texto bold
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{IcdiaDark}}
+  {\color{IcdiaAccent}\rule[-3pt]{4pt}{14pt}\;\thesection}
+  {0.6em}
+  {}
+  [\vspace{-4pt}\color{IcdiaRule}\hrule height 0.5pt\vspace{2pt}]
+
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+% Subsección: punto de color + texto
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{IcdiaBlue}}
+  {\color{IcdiaAccent}\S\,\thesubsection}
+  {0.5em}
+  {}
+
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Subsubsección
+\titleformat{\subsubsection}
+  {\normalfont\small\bfseries\itshape\color{IcdiaGray}}
+  {\thesubsubsection.}
+  {0.5em}
+  {}
+
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+%=========================================================================
+% TOC — ÍNDICE GENERAL CON TOCLOFT
+%=========================================================================
+\usepackage{tocloft}
+\usepackage[nottoc]{tocbibind}
+
+% Línea de puntos y número de página en azul
+\renewcommand{\cftchapleader}{\color{IcdiaAccent}\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecleader}{\color{IcdiaRule}\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchapfont}{\bfseries\color{IcdiaDark}}
+\renewcommand{\cftchappagefont}{\bfseries\color{IcdiaDark}}
+\renewcommand{\cftsecfont}{\color{IcdiaBlue}}
+\renewcommand{\cftsecpagefont}{\color{IcdiaBlue}}
+\setlength{\cftbeforechapskip}{8pt}
+\setlength{\cftbeforesecskip}{2pt}
+\addto\captionsspanish{
+    \renewcommand{\listtablename}{Índice de Tablas}
+    \renewcommand{\tablename}{Tabla}
+    \renewcommand{\contentsname}{Contenido}
+    \renewcommand{\listfigurename}{Índice de Figuras}
+}
+\renewcommand{\listalgorithmname}{Índice de Algoritmos}
+
+%=========================================================================
+% CAPTIONS DE FIGURAS Y TABLAS
+%=========================================================================
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{
+    font=small,
+    labelfont={bf,color=IcdiaDark},
+    labelsep=period,
+    skip=5pt,
+    textfont={it}
+}
+\captionsetup[table]{position=top}
+
+%=========================================================================
+% TABLAS AVANZADAS
+%=========================================================================
+\usepackage{ragged2e}
+\usepackage{tabularx,array}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{C}{>{\Centering\arraybackslash}X}
+\newcolumntype{R}{>{\RaggedLeft\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\renewcommand{\thetable}{\Roman{table}}
+
+%=========================================================================
+% ALGORITMOS
+%=========================================================================
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicensure}{\textbf{Salida:}}
+\floatname{algorithm}{Algoritmo}
+
+%=========================================================================
+% HIPERVÍNCULOS Y METADATOS
+%=========================================================================
+\usepackage[
+    colorlinks=true,
+    linkcolor=IcdiaDark,
+    citecolor=IcdiaTeal,
+    urlcolor=IcdiaAccent,
+    pdfborder={0 0 0},
+    plainpages=false,
+    pdfpagelabels,
+    pdfauthor={Ingeniería en Ciencia de Datos e Inteligencia Artificial - FI UAT},
+    pdftitle={Cuaderno Digital de Evidencias - ICDIA},
+    pdfsubject={FI UAT},
+    pdfkeywords={ICDIA, UAT, Cuaderno Digital, Inteligencia Artificial, Ciencia de Datos},
+    pdfproducer={LaTeX con hyperref},
+    pdfcreator={tectonic}
+]{hyperref}
+
+%=========================================================================
+% MARCA DE AGUA — Solo en páginas interiores
+%=========================================================================
+\usepackage{background}
+\backgroundsetup{
+  scale=0.7,
+  angle=0,
+  opacity=0.035,
+  contents={%
+    \ifnum\value{page}>1%
+      \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{Images/LogoUAT.png}%
+    \fi%
+  }
+}
+
+%=========================================================================
+% BIBLIOGRAFÍA EN FORMATO APA
+%=========================================================================
+\usepackage{csquotes}
+% \usepackage[
+%     style=apa,
+%     backend=biber,
+%     uniquename=init,
+%     giveninits=true,
+%     doi=false,
+%     isbn=false,
+%     url=false
+% ]{biblatex}
+% \DeclareLanguageMapping{spanish}{spanish-apa}
+% \addbibresource{bib_basica.bib}
+% \addbibresource{bib_complementaria.bib}
+
+\usepackage{silence}
+\WarningsOff[biblatex]
+
+\usepackage{verbatim}
+
+\newcommand{\parencite}[1]{(\cite{#1})}
+\newcommand{\textcite}[1]{\cite{#1}}
+
+%=========================================================================
+% CAJAS DECORATIVAS PREMIUM (TCOLORBOX) — SKIN MEJORADO
+%=========================================================================
+
+% ── DEFINICIÓN ───────────────────────────────────────────────────────────
+\newtcolorbox{definicion}[1][]{
+  enhanced,
+  breakable,
+  arc=3mm,
+  outer arc=3mm,
+  boxrule=0pt,
+  toprule=0pt,
+  bottomrule=0pt,
+  leftrule=5pt,
+  rightrule=0pt,
+  colframe=IcdiaDark,
+  colback=IcdiaLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={
+    enhanced,
+    sharp corners,
+    colback=IcdiaDark,
+    colframe=IcdiaDark,
+    arc=1mm,
+    boxrule=0pt,
+    left=3pt, right=3pt, top=2pt, bottom=2pt
+  },
+  fonttitle=\bfseries\sffamily\small,
+  title={\(\blacktriangleright\)\ Definición},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaDark!20},
+  #1
+}
+
+% ── EJEMPLO ──────────────────────────────────────────────────────────────
+\newtcolorbox{ejemplo}[1][]{
+  enhanced,
+  breakable,
+  arc=3mm,
+  boxrule=0pt,
+  leftrule=5pt,
+  colframe=IcdiaTeal,
+  colback=IcdiaTealLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={
+    enhanced,
+    sharp corners,
+    colback=IcdiaTeal,
+    colframe=IcdiaTeal,
+    boxrule=0pt,
+    left=3pt, right=3pt, top=2pt, bottom=2pt
+  },
+  fonttitle=\bfseries\sffamily\small,
+  title={\(\star\)\ Ejemplo de Aplicación},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaTeal!15},
+  #1
+}
+
+% ── OBSERVACIÓN ──────────────────────────────────────────────────────────
+\newtcolorbox{observacion}[1][]{
+  enhanced,
+  breakable,
+  arc=3mm,
+  boxrule=0pt,
+  leftrule=5pt,
+  colframe=IcdiaOrange,
+  colback=IcdiaOrangeLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={
+    enhanced,
+    sharp corners,
+    colback=IcdiaOrange,
+    colframe=IcdiaOrange,
+    boxrule=0pt,
+    left=3pt, right=3pt, top=2pt, bottom=2pt
+  },
+  fonttitle=\bfseries\sffamily\small,
+  title={$\circledcirc$\ Observación},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaOrange!15},
+  #1
+}
+
+% ── IMPORTANTE ───────────────────────────────────────────────────────────
+\newtcolorbox{importante}[1][]{
+  enhanced,
+  breakable,
+  arc=3mm,
+  boxrule=0pt,
+  leftrule=5pt,
+  colframe=IcdiaRed,
+  colback=IcdiaRedLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={
+    enhanced,
+    sharp corners,
+    colback=IcdiaRed,
+    colframe=IcdiaRed,
+    boxrule=0pt,
+    left=3pt, right=3pt, top=2pt, bottom=2pt
+  },
+  fonttitle=\bfseries\sffamily\small,
+  title={$\bigstar$\ Punto Clave},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaRed!15},
+  #1
+}
+
+% ── PROCEDIMIENTO ────────────────────────────────────────────────────────
+\newtcolorbox{procedimiento}[1][]{
+  enhanced,
+  breakable,
+  arc=3mm,
+  boxrule=0pt,
+  leftrule=5pt,
+  colframe=IcdiaGray,
+  colback=IcdiaGrayLight,
+  coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={
+    enhanced,
+    sharp corners,
+    colback=IcdiaGray,
+    colframe=IcdiaGray,
+    boxrule=0pt,
+    left=3pt, right=3pt, top=2pt, bottom=2pt
+  },
+  fonttitle=\bfseries\sffamily\small,
+  title={$\rightarrow$\ Procedimiento},
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=10pt, after skip=10pt,
+  drop shadow={IcdiaGray!15},
+  #1
+}
+
+% ── RESULTADO / DESTACADO ────────────────────────────────────────────────
+\newtcolorbox{resultado}[1][]{
+  enhanced,
+  arc=2.5mm,
+  boxrule=1.2pt,
+  colframe=IcdiaAccent,
+  colback=IcdiaLight,
+  halign=center,
+  valign=center,
+  top=3mm, bottom=3mm, left=4mm, right=4mm,
+  before skip=6pt, after skip=6pt,
+  drop shadow={IcdiaAccent!25},
+  #1
+}
+
+%=========================================================================
+% ENCABEZADOS Y PIES (FANCYHDR) — ESTILO PREMIUM
+%=========================================================================
+\usepackage{fancyhdr}
+\fancyhf{}
+\setlength{\headheight}{26pt}
+
+% Encabezado: nombre del capítulo (izquierda) + marca UAT (derecha)
+\fancyhead[L]{%
+  \small\color{IcdiaGray}\sffamily\slshape\nouppercase{\leftmark}%
+}
+\fancyhead[R]{%
+  \small\color{IcdiaRule}\sffamily ICDIA\ \raisebox{-0.5pt}{\textbullet}\ FI UAT%
+}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{%
+  \hbox to\headwidth{%
+    \color{IcdiaAccent}\leaders\hrule height \headrulewidth\hfill%
+  }%
+}
+
+% Pie de página
+\newcommand{\NumeracionPie}{\textbf{\thepage}}
+\fancyfoot[L]{%
+  \footnotesize\sffamily
+  \textbf{\color{IcdiaDark}Ingeniería en Ciencia de Datos e Inteligencia Artificial}\\[-1pt]
+  {\color{IcdiaGray}\itshape Facultad de Ingeniería Tampico\enspace---\enspace Universidad Autónoma de Tamaulipas}%
+}
+\fancyfoot[R]{\small\sffamily\color{IcdiaDark}\NumeracionPie}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{%
+  \hbox to\headwidth{%
+    \color{IcdiaRule}\leaders\hrule height \footrulewidth\hfill%
+  }%
+}
+
+% Estilo plain para páginas de inicio de capítulo
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{%
+    \footnotesize\sffamily
+    \textbf{\color{IcdiaDark}Ingeniería en Ciencia de Datos e Inteligencia Artificial}\\[-1pt]
+    {\color{IcdiaGray}\itshape Facultad de Ingeniería Tampico\enspace---\enspace Universidad Autónoma de Tamaulipas}%
+  }
+  \fancyfoot[R]{\small\sffamily\color{IcdiaDark}\NumeracionPie}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{%
+    \hbox to\headwidth{\color{IcdiaRule}\leaders\hrule height \footrulewidth\hfill}%
+  }
+}
+
+\pagestyle{fancy}
+\setcounter{secnumdepth}{3}
+\renewcommand{\thesubsubsection}{\Alph{subsubsection}}
+
+\let\oldchapter\chapter
+\renewcommand{\chapter}{%
+  \cleardoublepage
+  \pagestyle{fancy}%
+  \oldchapter
+}
+
+%=========================================================================
+% INICIO DEL DOCUMENTO
+%=========================================================================
+\begin{document}
+
+%---------------------------------------------------------------------
+% PORTADA OFICIAL PREMIUM
+%---------------------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+
+% Banda superior institucional azul oscuro
+\noindent
+\begin{tcolorbox}[
+  enhanced, sharp corners,
+  colback=IcdiaDark, colframe=IcdiaDark,
+  arc=0mm, boxrule=0pt,
+  width=\linewidth, left=2mm, right=2mm, top=3mm, bottom=3mm,
+  halign=center,
+  fontupper=\color{white}\sffamily
+]
+  {\large\textsc{Universidad Autónoma de Tamaulipas}}\\[2pt]
+  {\normalsize\textsc{Facultad de Ingeniería Tampico}}\\[2pt]
+  {\normalsize\bfseries Ingeniería en Ciencia de Datos e Inteligencia Artificial}
+\end{tcolorbox}
+
+\vspace*{0.5cm}
+
+\begin{center}
+
+% Logos institucionales
+\includegraphics[width=0.88\textwidth]{Img/Logos UAT FI.png}
+
+\vfill
+
+% Línea decorativa superior
+{\color{IcdiaAccent}\rule{\textwidth}{1.5pt}}
+
+\vspace{0.4cm}
+
+% Caja del Título con sombra premium
+\begin{tcolorbox}[
+  enhanced,
+  colback=IcdiaDark,
+  colframe=IcdiaAccent,
+  boxrule=1.5pt,
+  arc=4mm,
+  width=\textwidth,
+  top=6mm, bottom=6mm, left=4mm, right=4mm,
+  drop fuzzy shadow
+]
+  \centering
+  {\LARGE\bfseries\color{white}\sffamily Clasificación en Negocios: KNN y Regresión Logística}\\[0.3cm]
+  {\normalsize\color{IcdiaAccentLight}\sffamily\bfseries Generación de Dataset, Entrenamiento y Evaluación}
+\end{tcolorbox}
+
+\vspace{0.4cm}
+
+% Línea decorativa inferior
+{\color{IcdiaAccent}\rule{\textwidth}{1.5pt}}
+
+\vfill
+
+% Bloque de metadatos dentro de caja gris clara
+\begin{tcolorbox}[
+  enhanced,
+  colback=IcdiaGrayLight,
+  colframe=IcdiaRule,
+  boxrule=0.8pt,
+  arc=3mm,
+  width=\textwidth,
+  top=4mm, bottom=4mm, left=5mm, right=5mm
+]
+  \centering
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} ASIGNATURA}\\[2pt]
+  {\normalsize\textbf{Fundamentos de Machine Learning}}\\[0.3cm]
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} CATEDRÁTICO}\\[2pt]
+  {\normalsize Dr. Alejandro Humberto García Ruiz}\\[0.3cm]
+  {\footnotesize\sffamily\bfseries\color{IcdiaDark} ESTUDIANTES / INTEGRANTES}\\[4pt]
+  {\normalsize\bfseries Adrián Razhiel Ibáñez Delgado}\\[0.15em]
+  {\normalsize\bfseries Oscar Alfredo Pérez Lara}\\[0.15em]
+  {\normalsize\bfseries Luis Fernando Del Ángel García}
+\end{tcolorbox}
+
+\vfill
+
+{\sffamily\small\color{IcdiaGray}%
+  Tampico, Tamaulipas, México \textbullet{} Octubre 2026%
+}
+
+\end{center}
+
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+%-------------------------------------------------------------------
+% SECCIONES PRELIMINARES
+%-------------------------------------------------------------------
+\frontmatter
+\pagestyle{fancy}
+\renewcommand{\NumeracionPie}{\thepage}
+
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+
+% Resumen
+\chapter*{Resumen}
+
+El presente documento expone el diseño, análisis matemático, implementación y experimentación computacional de una tarea integral de analítica predictiva en el ámbito empresarial, enmarcada en el programa de \textbf{Ingeniería en Ciencia de Datos e Inteligencia Artificial (ICDIA)} de la Universidad Autónoma de Tamaulipas. Se genera un conjunto de datos sintético controlado ($N=100$ empresas) que simula cuatro magnitudes corporativas fundamentales: Inversión Inicial, Gasto en Marketing, Plantilla de Empleados y Nivel de Deuda. A partir de una regla estocástica de viabilidad latente, se define la variable categórica binaria \texttt{Clase} (\texttt{Exitoso} o \texttt{Fracaso}). 
+
+El espacio muestral es particionado de forma rigurosa bajo el protocolo \textit{Hold-Out} en un subconjunto de entrenamiento ($80\%$, $N=80$) y un subconjunto de validación/prueba ($20\%$, $N=20$). Posteriormente, se entrenan y comparan dos paradigmas clásicos de aprendizaje supervisado: el clasificador no paramétrico \textbf{K-Nearest Neighbors (KNN)} con $k=5$ y el modelo lineal probabilístico de \textbf{Regresión Logística} con regularización $\ell_2$. Ambos algoritmos alcanzan una exactitud global del $95.0\%$ (19 aciertos de 20 casos de prueba), exhibiendo compensaciones complementarias de precisión y exhaustividad en las instancias frontera. Se reporta la arquitectura del código fuente en Python, la trazabilidad de ejecución en consola, matrices de confusión, proyecciones espaciales de fronteras de decisión y una discusión teórica formal sustentada en la literatura de referencia.
+
+\vspace{1.5em}
+\noindent\textbf{Palabras clave:} Machine Learning, Clasificación Binaria, K-Nearest Neighbors, Regresión Logística, Datos de Negocios, Scikit-Learn, Evaluación de Modelos, FI UAT.
+
+%-------------------------------------------------------------------
+% CUERPO PRINCIPAL DEL DOCUMENTO
+%-------------------------------------------------------------------
+\mainmatter
+\pagestyle{fancy}
+\renewcommand{\NumeracionPie}{\thepage\ de \pageref{LastPage}}
+
+\include{Capitulos/cap1}
+\include{Capitulos/cap2}
+\include{Capitulos/cap3}
+\include{Capitulos/cap4}
+\include{Capitulos/cap5}
+
+%-------------------------------------------------------------------
+% BIBLIOGRAFÍA
+%-------------------------------------------------------------------
+\backmatter
+\pagestyle{fancy}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Referencias Bibliográficas}
+
+\bibitem{Bishop2006}
+Bishop, C. M. (2006). \textit{Pattern Recognition and Machine Learning}. Springer, New York.
+
+\bibitem{Hastie2009}
+Hastie, T., Tibshirani, R., \& Friedman, J. (2009). \textit{The Elements of Statistical Learning: Data Mining, Inference, and Prediction} (2.ª ed.). Springer, New York.
+
+\bibitem{Cover1967}
+Cover, T., \& Hart, P. (1967). Nearest neighbor pattern classification. \textit{IEEE Transactions on Information Theory}, 13(1), 21--27. https://doi.org/10.1109/TIT.1967.1053964
+
+\bibitem{Hosmer2013}
+Hosmer, D. W., Lemeshow, S., \& Sturdivant, R. X. (2013). \textit{Applied Logistic Regression} (3.ª ed.). John Wiley \& Sons, Hoboken, New Jersey.
+
+\bibitem{Pedregosa2011}
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., \& Duchesnay, É. (2011). Scikit-learn: Machine Learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+
+\bibitem{Garcia2024}
+García Ruiz, A. H., Santiago Pineda, A. A., Castán Rocha, J. A., Ibarra Martínez, S., \& Terán Villanueva, J. D. (2024). Variable Neighborhood Search for precedence-constrained tasks optimization on heterogeneous systems. \textit{Expert Systems with Applications}, 237, 121327. https://doi.org/10.1016/j.eswa.2023.121327
+
+\bibitem{Hurtado2026}
+Hurtado-Mora, H. A., Pichardo-Ramírez, R., García-Ruiz, A. H., Ortega-Guzmán, A., Herrera-Barajas, L. A., \& González-del-Ángel, L. J. (2026). Distance-Based Supervised Metric Learning for School Dropout Risk Identification in High School Students. \textit{Education Sciences}, 16(5), 783. https://doi.org/10.3390/educsci16050783
+
+\bibitem{Ornelas2025}
+Ornelas, F., García, A. H., Santiago, A., Ibarra Martínez, S., Castán Rocha, J. A., Balderas, F., Laria-Menchaca, J., \& Treviño-Berrones, M. G. (2025). Integer Programming, low complexity Heuristics, and Gaussian instances for the Internet Shopping Optimization Problem with multiple item Units (ISHOP-U). \textit{JUCS - Journal of Universal Computer Science}, 31(3), 298--309. https://lib.jucs.org/article/150245/
+\end{thebibliography}
+
+\end{document}

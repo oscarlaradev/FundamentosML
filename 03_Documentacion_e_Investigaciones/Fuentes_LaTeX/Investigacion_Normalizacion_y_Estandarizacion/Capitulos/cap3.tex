@@ -1,0 +1,38 @@
+\chapter{Implementación en Python y Resultados Experimentales}
+\label{Cap:Implementacion_Escalamiento}
+
+Dentro del repositorio del proyecto se desarrollaron tanto implementaciones desde cero con Python puro (\texttt{Normalizar\_estandarizar.py} y \texttt{normalizar.py}) como implementaciones vectorizadas con Scikit-Learn (\texttt{P09\_NormalizarEstandarizar.py}).
+
+\section{Implementación con Scikit-Learn y Python Puro}
+
+\begin{lstlisting}[style=icdiapython, caption={Escalamiento dual con Scikit-Learn en P09\_NormalizarEstandarizar.py.}, label={lst:p09_norm}]
+import pandas as pd
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+
+df = pd.read_csv('datos_negocios_globales_20260819.csv')
+columnas = ['precio_actual', 'volumen_promedio', 'margen_bruto']
+df_limpio = df[columnas].dropna()
+
+normalizador = MinMaxScaler()
+estandarizador = StandardScaler()
+
+datos_norm = normalizador.fit_transform(df_limpio)
+datos_est = estandarizador.fit_transform(df_limpio)
+\end{lstlisting}
+
+Los resultados transformados se exportaron en los archivos \texttt{negocios\_normalizados.csv} y \texttt{negocios\_estandarizados.csv}, así como \texttt{ventas\_normalizadas.csv} (para el flujo previo de KNN).
+
+\section{Comparación Visual de Escalas}
+
+La Figura \ref{fig:comparacion_escalado} evidencia cómo las tres variables seleccionadas pasan de tener órdenes de magnitud incompatibles (de $0.89$ en margen bruto hasta $144\text{ millones}$ en volumen promedio) a distribuciones comparables tras aplicar Min-Max y Z-Score.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{Images/comparacion_escalado.png}
+\caption{Comparativa de escalas originales, Normalización Min-Max $[0,1]$ y Estandarización Z-Score.}
+\label{fig:comparacion_escalado}
+\end{figure}
+
+\begin{observacion}
+En el panel central (Min-Max), las cajas de \texttt{Precio} y \texttt{Volumen} quedan comprimidas cerca de $0$ debido a sus valores máximos extremos, mientras que \texttt{Margen} ocupa casi todo el intervalo $[0, 1]$. En el panel derecho (Z-Score), las tres variables comparten centro cero y dispersión unitaria, lo que resulta óptimo para entrenar clasificadores lineales o basados en distancia como KNN.
+\end{observacion}

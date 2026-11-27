@@ -1,0 +1,100 @@
+\chapter{Arquitectura del Código y Desglose Línea por Línea}
+\label{Cap:Arquitectura_Codigo}
+
+El script analizado utiliza el módulo \texttt{linear\_model} del ecosistema estándar \textsf{scikit-learn} para entrenar un clasificador logístico con datos unidimensionales y predecir probabilidades posteriores en puntos arbitrarios de consulta.
+
+\section{Código Fuente Completo}
+
+En el Listado \ref{lst:codigo_logistica} se presenta la implementación íntegra.
+
+\begin{lstlisting}[language=Python, style=icdiapython, caption={Implementación de Regresión Logística con Scikit-Learn.}, label={lst:codigo_logistica}]
+from sklearn.linear_model import LogisticRegression
+
+X = [[1], [2], [3], [4], [5], [6], [7], [8]]
+Y = [0, 0, 0, 0, 1, 1, 1, 1]
+
+modelo = LogisticRegression()
+modelo.fit(X, Y)
+
+print("Coeficientes:", modelo.coef_)
+print("Intercepto:", modelo.intercept_)
+
+nuevo = [[4.5]]
+prediccion = modelo.predict(nuevo)
+probabilidad = modelo.predict_proba(nuevo)
+print("prediccion 4.5", prediccion)
+print("probabilidad 4.5", probabilidad)
+
+nuevo = [[5]]
+prediccion = modelo.predict(nuevo)
+probabilidad = modelo.predict_proba(nuevo)
+print("prediccion 5", prediccion)
+print("probabilidad 5", probabilidad)
+
+nuevo = [[6]]
+prediccion = modelo.predict(nuevo)
+probabilidad = modelo.predict_proba(nuevo)
+print("prediccion 6", prediccion)
+print("probabilidad 6", probabilidad)
+
+nuevo = [[7]]
+prediccion = modelo.predict(nuevo)
+probabilidad = modelo.predict_proba(nuevo)
+print("prediccion 7", prediccion)
+print("probabilidad 7", probabilidad)
+\end{lstlisting}
+
+\section{Diccionario de Correspondencia Teórico-Computacional}
+
+La Tabla \ref{tab:equivalencias_logistica} establece la relación formal entre las entidades de la biblioteca y el marco matemático de aprendizaje supervisado.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\caption{Mapeo entre API de Scikit-Learn y conceptos de Machine Learning.}
+\label{tab:equivalencias_logistica}
+\begin{tabularx}{\linewidth}{llp{2.5cm}Y}
+\toprule
+\textbf{Elemento en Código} & \textbf{Estructura} & \textbf{Símbolo Formal} & \textbf{Interpretación en Machine Learning} \\
+\midrule
+\texttt{LogisticRegression()} & Clase & Estimador $\mathcal{M}$ & Modelo de regresión logística binaria con regularización $L_2$ ($C=1.0$). \\
+\texttt{X} & \texttt{list[list[int]]} & $\mathbf{X} \in \mathbb{R}^{8 \times 1}$ & Matriz de características 2D (8 muestras, 1 regresor por muestra). \\
+\texttt{Y} & \texttt{list[int]} & $\mathbf{y} \in \{0, 1\}^8$ & Vector unidimensional de etiquetas objetivo supervisadas. \\
+\texttt{modelo.fit(X, Y)} & Método & $\arg\min_{\mathbf{w}, b} \mathcal{J}$ & Algoritmo de entrenamiento cuasi-Newton (L-BFGS) que minimiza Log-Loss. \\
+\texttt{modelo.coef\_} & \texttt{ndarray} & $\mathbf{w} = [w_1]$ & Peso o coeficiente de pendiente aprendido ($w_1 \approx 1.1698$). \\
+\texttt{modelo.intercept\_} & \texttt{ndarray} & $b$ & Término de sesgo o corte con el eje aprendido ($b \approx -5.2641$). \\
+\texttt{nuevo} & \texttt{list[list]} & $\mathbf{x}_{\text{test}} \in \mathbb{R}^{1 \times 1}$ & Vector fila con las características de una nueva instancia a evaluar. \\
+\texttt{predict(nuevo)} & Método & $\hat{y} \in \{0, 1\}$ & Clasificación discreta según el umbral probabilístico de Bayes ($0.5$). \\
+\texttt{predict\_proba(nuevo)} & Método & $[P_0, P_1]$ & Vector de distribución: $[P(Y=0 \mid x), P(Y=1 \mid x)]$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Desglose Operacional por Bloques de Instrucción}
+
+\subsection{Bloque 1: Importación de Dependencias y Preparación de Datos (Líneas 1--6)}
+\begin{itemize}
+    \item \texttt{from sklearn.linear\_model import LogisticRegression}: Importa el estimador paramétrico lineal de la biblioteca.
+    \item \textbf{Estructura bidimensional de \texttt{X}}: En \textsf{scikit-learn}, la matriz de entrenamiento debe poseer rango 2 con dimensiones $(\text{n\_samples}, \text{n\_features})$. Por ello, cada escalar $x_i$ está envuelto en una sublista unitaria (\texttt{[[1], [2], ...]}).
+    \item \textbf{Vector objetivo \texttt{Y}}: Lista unidimensional de tamaño $\text{n\_samples} = 8$ con etiquetas binarias balanceadas: cuatro instancias de clase $0$ ($x \in \{1, 2, 3, 4\}$) y cuatro de clase $1$ ($x \in \{5, 6, 7, 8\}$).
+\end{itemize}
+
+\subsection{Bloque 2: Inicialización y Ajuste del Modelo (Líneas 8--9)}
+\begin{itemize}
+    \item \texttt{modelo = LogisticRegression()}: Instancia el modelo con hiperparámetros por defecto: penalización $L_2$, constante de regularización $C=1.0$, tolerancia de convergencia $10^{-4}$ y solver \texttt{'lbfgs'}.
+    \item \texttt{modelo.fit(X, Y)}: Ejecuta el procedimiento de optimización numérica que estima el vector de pesos $\mathbf{w}$ y el sesgo $b$.
+\end{itemize}
+
+\subsection{Bloque 3: Extracción de Parámetros Aprendidos (Líneas 11--12)}
+\begin{itemize}
+    \item \texttt{modelo.coef\_}: Retorna un arreglo bidimensional con la ponderación de cada atributo. Para este caso univariado: $\mathbf{w} = [[1.16979937]]$.
+    \item \texttt{modelo.intercept\_}: Retorna el arreglo unidimensional con el término independiente: $b = [-5.26410791]$.
+\end{itemize}
+
+\subsection{Bloque 4: Inferencia y Descomposición Probabilística (Líneas 14--37)}
+\begin{itemize}
+    \item Para cada valor de prueba $x \in \{4.5, 5, 6, 7\}$, se empaqueta como matriz fila \texttt{[[x]]}.
+    \item \texttt{modelo.predict(nuevo)}: Determina la clase dominante ($\arg\max$).
+    \item \texttt{modelo.predict\_proba(nuevo)}: Evalúa internamente la función sigmoide y retorna la matriz de probabilidad condicional de dimensión $1 \times 2$.
+\end{itemize}

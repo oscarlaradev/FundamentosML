@@ -1,0 +1,89 @@
+\chapter{Error Absoluto Medio (MAE)}
+\label{Cap:Capitulo2}
+
+\section{Definición Conceptual del MAE}
+
+El \textbf{Error Absoluto Medio} (\emph{Mean Absolute Error}, MAE) es una métrica fundamental en la teoría de la aproximación y el aprendizaje supervisado que mide la magnitud promedio de los errores en un conjunto de predicciones, prescindiendo por completo de la dirección o signo de dichos desvíos \parencite{Willmott2005}.
+
+\begin{definicion}
+El MAE representa el promedio aritmético de las diferencias absolutas entre las observaciones reales ($y_i$) y los valores predichos por el modelo ($\hat{y}_i$). En términos de análisis funcional, corresponde al promedio de la distancia de norma $L_1$ (o métrica de Manhattan) entre el vector empírico $\mathbf{y}$ y el vector estimado $\hat{\mathbf{y}}$:
+\begin{equation}
+\text{MAE} = \frac{1}{n} \|\mathbf{y} - \hat{\mathbf{y}}\|_1
+\end{equation}
+\end{definicion}
+
+\section{Formulación Matemática Rigurosa}
+
+La expresión formal del MAE para un conjunto de $n$ instancias continuas se expresa analíticamente como:
+\begin{equation}
+\text{MAE} = \frac{1}{n} \sum_{i=1}^n |y_i - \hat{y}_i|
+\label{eq:formula_mae}
+\end{equation}
+
+donde los componentes del operando se desglosan de la siguiente manera:
+\begin{itemize}
+    \item $n$: Número total de observaciones o empresas en el conjunto de prueba ($n \in \mathbb{N}$).
+    \item $y_i$: Valor real medido de la variable objetivo (en este caso, precio real de la acción en USD).
+    \item $\hat{y}_i$: Valor predicho por el algoritmo de regresión para la $i$-ésima empresa.
+    \item $|y_i - \hat{y}_i|$: Magnitud absoluta del residuo, que convierte cualquier desvío negativo en un valor positivo equivalente, anulando el riesgo de cancelación.
+    \item $\sum_{i=1}^n$: Operador sumatorio que totaliza las discrepancias a lo largo de toda la muestra.
+\end{itemize}
+
+\section{¿Cuándo se Aplica el MAE?}
+
+El MAE es la métrica de elección en las siguientes circunstancias metodológicas y de negocio:
+\begin{enumerate}
+    \item \textbf{Presencia de valores atípicos (Outliers)}: A diferencia de las métricas cuadráticas, el MAE asigna un peso estrictamente lineal a cada desviación. Por lo tanto, no penaliza de manera desmedida las anomalías aisladas o colas pesadas de la distribución, ofreciendo una medida de tendencia central de error sumamente robusta.
+    \item \textbf{Costos de negocio con comportamiento lineal}: En planeación presupuestaria o auditorías de cotizaciones, equivocarse por \$20 suele representar el doble del impacto financiero que equivocarse por \$10. Si el costo del error es proporcional y acumulativo, el MAE refleja fidedignamente la realidad operativa.
+    \item \textbf{Interpretabilidad ejecutiva}: El valor devuelto por el MAE posee exactamente las mismas unidades que la variable original (USD en nuestro problema de cotizaciones bursátiles), permitiendo a directivos y tomadores de decisiones comprender el margen de error sin requerir transformaciones algebraicas complejas.
+\end{enumerate}
+
+\begin{observacion}
+A pesar de su claridad interpretativa, la función de costo basada en MAE posee un punto de no diferenciabilidad cuando $y_i - \hat{y}_i = 0$. Su derivada es una función escalón ($\text{sign}(e_i)$), lo cual puede provocar inestabilidades en algoritmos basados en descenso de gradiente estándar en la vecindad del mínimo global.
+\end{observacion}
+
+\section{Aplicación Numérica al Caso de Negocios Globales}
+
+Aplicando el modelo de estimación al subconjunto representativo de empresas extraídas de \texttt{datos\_negocios\_globales\_20260819.csv}, se obtienen los resultados tabulados en la Tabla \ref{tab:calculo_mae}.
+
+\begin{table}[H]
+\centering
+\caption{Cálculo detallado del Error Absoluto (MAE) para 10 empresas}
+\label{tab:calculo_mae}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Ticker} & \textbf{Empresa} & \textbf{Real ($y_i$)} & \textbf{Pred ($\hat{y}_i$)} & \textbf{Error ($e_i$)} & \textbf{$|e_i|$ (USD)} \\
+\midrule
+TSLA & Tesla, Inc. & \$336.87 & \$315.50 & +\$21.37 & \$21.37 \\
+CSCO & Cisco Systems, Inc. & \$111.61 & \$118.20 & -\$6.59 & \$6.59 \\
+LVMUY & LVMH Moët Hennessy & \$103.50 & \$98.75 & +\$4.75 & \$4.75 \\
+BP & BP p.l.c. & \$43.41 & \$46.10 & -\$2.69 & \$2.69 \\
+AMX & América Móvil & \$23.63 & \$22.15 & +\$1.48 & \$1.48 \\
+CVX & Chevron Corporation & \$205.74 & \$219.80 & -\$14.06 & \$14.06 \\
+ZLAB & Zai Lab Limited & \$25.57 & \$21.30 & +\$4.27 & \$4.27 \\
+INFY & Infosys Limited & \$11.83 & \$13.50 & -\$1.67 & \$1.67 \\
+NVS & Novartis AG & \$154.55 & \$149.20 & +\$5.35 & \$5.35 \\
+JHX & James Hardie Industries & \$29.29 & \$31.10 & -\$1.81 & \$1.81 \\
+\midrule
+\multicolumn{5}{l}{\textbf{Suma de Errores Absolutos ($\sum_{i=1}^{10} |e_i|$):}} & \textbf{\$64.04 USD} \\
+\multicolumn{5}{l}{\textbf{Error Absoluto Medio (MAE):}} & \textbf{\$6.4040 USD} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Desarrollo del Cálculo Paso a Paso}
+Sustituyendo los valores tabulados en la Ecuación \eqref{eq:formula_mae}:
+\begin{align*}
+\text{MAE} &= \frac{1}{10} \sum_{i=1}^{10} |y_i - \hat{y}_i| \\[0.5em]
+           &= \frac{1}{10} \Big( |336.87 - 315.50| + |111.61 - 118.20| + \dots + |29.29 - 31.10| \Big) \\[0.5em]
+           &= \frac{1}{10} \Big( 21.37 + 6.59 + 4.75 + 2.69 + 1.48 \\
+           &\qquad\quad + 14.06 + 4.27 + 1.67 + 5.35 + 1.81 \Big) \\[0.5em]
+\text{MAE} &= \frac{64.04}{10} = \mathbf{6.4040\text{ USD}}
+\end{align*}
+
+\begin{ejemplo}
+\textbf{Interpretación en el contexto de negocio:}
+Un MAE de \$6.40 USD certifica que, en promedio lineal, el sistema inteligente estima el valor accionario de una corporación con un margen de desvío de aproximadamente 6.40 dólares estadounidenses con respecto a su valor cotizado real en los mercados internacionales.
+\end{ejemplo}

@@ -1,0 +1,24 @@
+\chapter{Contexto y Conjuntos de Datos Analizados}
+\label{Cap:Contexto_Descriptivo}
+
+El análisis exploratorio de datos (\textit{Exploratory Data Analysis}, EDA) constituye la fase inicial indispensable antes de entrenar cualquier modelo de aprendizaje automático \parencite{Tukey1977}. Su propósito es comprender la estructura, escala, tendencia central, dispersión y posibles inconsistencias en las variables numéricas y categóricas disponibles.
+
+\section{Descripción de las Instancias Utilizadas}
+
+En las prácticas iniciales de la asignatura se emplearon dos conjuntos de datos almacenados en formato CSV dentro del repositorio del proyecto:
+
+\begin{enumerate}
+    \item \textbf{Dataset de Negocios Globales} (\texttt{datos\_negocios\_globales\_20260819.csv}): Contiene $N = 111$ observaciones de empresas multinacionales descritas mediante $35$ columnas (identificadores bursátiles, sector, región y razones financieras). Para el análisis cuantitativo se seleccionaron las métricas clave: \texttt{precio\_actual}, \texttt{volumen\_promedio}, \texttt{margen\_bruto}, \texttt{crecimiento\_ingresos} y \texttt{margen\_utilidad\_neto}.
+    \item \textbf{Instancia de Alumnos} (\texttt{BookInstancia\_Alumnos.csv}): Contiene $N = 25$ registros de estudiantes con $9$ atributos (\texttt{Nombre}, \texttt{Apellido Paterno}, \texttt{Apellido Materno}, \texttt{Edad}, \texttt{Genero}, \texttt{Carrera}, \texttt{Nacionalidad}, \texttt{Peso} y \texttt{Altura}).
+\end{enumerate}
+
+\section{Métricas Estadísticas Calculadas}
+
+Para cada columna numérica $X = \{x_1, x_2, \dots, x_n\}$ se calcularon los siguientes indicadores descriptivos \parencite{Montgomery2021}:
+
+\begin{itemize}
+    \item \textbf{Extremos ($x_{\min}, x_{\max}$):} Valores mínimo y máximo observados que delimitan el rango total $R = x_{\max} - x_{\min}$.
+    \item \textbf{Media aritmética ($\mu$):} Promedio de los valores, $\mu = \frac{1}{n}\sum_{i=1}^{n} x_i$.
+    \item \textbf{Desviación estándar ($\sigma$):} Medida de dispersión respecto a la media, $\sigma = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(x_i - \mu)^2}$.
+    \item \textbf{Cuartiles ($Q_1, Q_2, Q_3$):} Valores que dividen la distribución ordenada en cuatro partes iguales (percentiles 25, 50 y 75), fundamentales para construir los diagramas de caja \parencite{Tukey1977}.
+\end{itemize}

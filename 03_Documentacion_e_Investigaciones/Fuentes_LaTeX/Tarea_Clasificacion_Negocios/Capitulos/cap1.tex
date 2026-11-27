@@ -1,0 +1,123 @@
+\chapter{Contexto de Negocio, Formulación y Diseño de la Instancia de Datos}
+\label{Cap:Contexto_Dataset}
+
+En la analítica de negocios y la ciencia de datos contemporánea, la evaluación predictiva de la solvencia, supervivencia y éxito financiero de unidades económicas representa uno de los problemas fundacionales de mayor impacto estratégico \parencite{Hastie2009}. El modelado predictivo supervisado permite transformar registros multidimensionales de inversión, mercadotecnia, recursos humanos y pasivos en diagnósticos tempranos que mitigan riesgos crediticios y orientan la asignación de capital institucional.
+
+\begin{definicion}[title=Aprendizaje Supervisado y Clasificación de Negocios]
+Sea $\mathcal{X} \subseteq \mathbb{R}^d$ el espacio de características que describen cuantitativamente la operación corporativa de una empresa y $\mathcal{Y} = \{0, 1\}$ el conjunto de etiquetas discretas que tipifican su estado futuro. El problema de clasificación supervisada consiste en inducir una función de decisión (o hipótesis) $h: \mathcal{X} \to \mathcal{Y}$ a partir de un conjunto finito de $N$ observaciones históricas:
+\begin{equation}
+\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^N \subset \mathcal{X} \times \mathcal{Y}
+\end{equation}
+tal que minimice el riesgo de error esperado en instancias no observadas previamente \parencite{Bishop2006}.
+\end{definicion}
+
+\section{Diseño Paramétrico y Generación de la Instancia de 100 Empresas}
+
+Para disponer de un banco de pruebas controlado que refleje la dinámica financiera real pero conserve condiciones analíticas reproducibles, se concibió y generó una instancia sintética de $N = 100$ empresas. Cada empresa $i \in \{1, \dots, 100\}$ está modelada por un vector de características $\mathbf{x}_i = [x_{i1}, x_{i2}, x_{i3}, x_{i4}]^T \in \mathbb{R}^4$.
+
+\subsection{Identificación de Atributos Predictivos (Variables Independientes)}
+Los cuatro predictores corporativos fueron construidos estocásticamente bajo hipótesis económicas fundamentadas:
+
+\begin{enumerate}[\bfseries 1.]
+    \item \textbf{Inversión Inicial ($X_1$, \texttt{Inversion\_Inicial\_kUSD})}: Magnitud de los fondos propios y capital semilla inyectados al inicio de operaciones, expresado en miles de dólares ($k\text{USD}$). Se modela a través de una distribución normal:
+    \begin{equation}
+    X_1 \sim \mathcal{N}(\mu = 100, \sigma^2 = 30^2)
+    \end{equation}
+    
+    \item \textbf{Gasto en Marketing ($X_2$, \texttt{Gasto\_Marketing\_kUSD})}: Asignación presupuestal destinada a prospección de clientes, adquisición digital y publicidad, en $k\text{USD}$. Representado mediante:
+    \begin{equation}
+    X_2 \sim \mathcal{N}(\mu = 20, \sigma^2 = 10^2)
+    \end{equation}
+    
+    \item \textbf{Número de Empleados ($X_3$, \texttt{Num\_Empleados})}: Escala operativa y densidad de talento humano inicial. Se genera a partir de una distribución discreta uniforme:
+    \begin{equation}
+    X_3 \sim \mathcal{U}_{\text{disc}}\{5, 49\}
+    \end{equation}
+    
+    \item \textbf{Nivel de Deuda ($X_4$, \texttt{Nivel\_Deuda\_kUSD})}: Carga financiera, apalancamiento contraído con acreedores y pasivos a corto plazo en $k\text{USD}$:
+    \begin{equation}
+    X_4 \sim \mathcal{N}(\mu = 50, \sigma^2 = 20^2)
+    \end{equation}
+\end{enumerate}
+
+\subsection{Regla Estocástica de Viabilidad y Definición de la Clase Objetivo}
+
+Para asignar de manera realista la variable dependiente $Y \in \{\texttt{Exitoso}, \texttt{Fracaso}\}$, se postuló una función latente de viabilidad financiera $S(\mathbf{x})$. Dicha función premia el capital disponible y la tracción comercial mientras penaliza la insolvencia por apalancamiento:
+\begin{equation}
+\label{eq:score_negocio}
+S(\mathbf{x}_i) = 0.4 \, x_{i1} + 0.6 \, x_{i2} - 0.5 \, x_{i4}
+\end{equation}
+
+A fin de evitar patologías de aprendizaje provocadas por clases desbalanceadas en instancias reducidas, se seleccionó como umbral de corte la mediana muestral:
+\begin{equation}
+\theta = \operatorname{Mediana}\big(\{S(\mathbf{x}_1), S(\mathbf{x}_2), \dots, S(\mathbf{x}_{100})\}\big)
+\end{equation}
+
+En consecuencia, el criterio de partición categórica se formaliza como:
+\begin{equation}
+y_i = \begin{cases}
+\texttt{Exitoso}, & \text{si } S(\mathbf{x}_i) > \theta \\
+\texttt{Fracaso}, & \text{si } S(\mathbf{x}_i) \le \theta
+\end{cases}
+\end{equation}
+
+\begin{observacion}[title=Balance Exacto de Clases]
+Al utilizar la mediana como hiperplano de partición latente, la distribución de etiquetas en el archivo \texttt{Dataset\_Completo.csv} resulta perfectamente equitativa: exactamente 50 instancias con etiqueta \texttt{Exitoso} y 50 instancias con etiqueta \texttt{Fracaso}, eliminando sesgos a priori hacia la clase mayoritaria.
+\end{observacion}
+
+\section{Estadísticas Descriptivas de la Instancia de Negocios}
+
+En la Tabla \ref{tab:estadisticas_dataset} se compendian los estadísticos paramétricos de las cuatro variables cuantitativas calculados sobre la población sintética de $100$ registros.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Resumen estadístico del conjunto completo de 100 empresas.}
+\label{tab:estadisticas_dataset}
+\begin{tabularx}{\linewidth}{lYYYYc}
+\toprule
+\textbf{Atributo} & \textbf{Media ($\mu$)} & \textbf{Desv. Est. ($\sigma$)} & \textbf{Mínimo} & \textbf{Mediana} & \textbf{Máximo} \\
+\midrule
+Inversión Inicial ($k$USD) & 96.88 & 27.26 & 20.31 & 94.67 & 155.57 \\
+Gasto Marketing ($k$USD)    & 19.53 & 9.77  & 0.81  & 19.34 & 48.71  \\
+Número de Empleados          & 27.84 & 13.06 & 5.00  & 26.50 & 49.00  \\
+Nivel de Deuda ($k$USD)     & 50.56 & 19.53 & 7.15  & 50.16 & 113.74 \\
+\midrule
+Puntaje de Viabilidad $S$   & 25.19 & 16.53 & -25.26 & 25.07 & 64.91 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Exploración Gráfica del Espacio de Características}
+
+Para evidenciar la distribución espacial de los datos antes de proceder al entrenamiento computacional, se generaron dos visualizaciones representativas. En la Figura \ref{fig:dispersion_dataset} se proyecta la relación antagónica entre la inversión inicial y el nivel de deuda, mapeando el gasto de marketing al diámetro geométrico de cada observación.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{fig_dispersion_dataset.png}
+\caption{Dispersión de las 100 empresas simuladas según Inversión Inicial vs Nivel de Deuda, identificando las clases con colores institucionales y representando el Marketing mediante el área del marcador.}
+\label{fig:dispersion_dataset}
+\end{figure}
+
+Asimismo, en la Figura \ref{fig:distribucion_atributos} se presentan diagramas de caja y bigotes (\textit{boxplots}) que comparan la dispersión cuartilar de cada predictor individual estratificado por la clase resultante. Puede observarse con claridad cómo las empresas exitosas se concentran en niveles superiores de inversión y marketing, acompañados de pasivos significativamente menores.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_distribucion_atributos.png}
+\caption{Distribución comparativa de las cuatro variables independientes mediante diagramas de caja para las categorías \texttt{Exitoso} y \texttt{Fracaso}.}
+\label{fig:distribucion_atributos}
+\end{figure}
+
+\section{Protocolo de Partición Hold-Out (80/20)}
+
+La evaluación rigurosa en aprendizaje automático prohíbe evaluar modelos sobre los mismos ejemplos empleados en la estimación de parámetros \parencite{Hastie2009}. Por consiguiente, la instancia total de $N = 100$ registros fue particionada aleatoriamente mediante el esquema estándar \textit{Hold-Out} en dos conjuntos disjuntos:
+
+\begin{importante}[title=Estructuración de Archivos CSV Entregables]
+\begin{itemize}
+    \item \textbf{Conjunto de Entrenamiento (\texttt{Dataset\_Entrenamiento\_80.csv})}: Compuesto por 80 empresas ($80\%$). Es la única fuente de información accesible durante la etapa de ajuste algorítmico (\texttt{fit}).
+    \item \textbf{Conjunto de Prueba (\texttt{Dataset\_Prueba\_20.csv})}: Compuesto por 20 empresas ($20\%$). Permanece estrictamente aislado hasta la fase de inferencia (\texttt{predict}), garantizando una estimación insesgada de la capacidad de generalización del sistema.
+    \item \textbf{Instancia Global (\texttt{Dataset\_Completo.csv})}: Archivo maestro con las 100 entidades, provisto para auditoría y replicabilidad.
+\end{itemize}
+\end{importante}
+
+La partición fue ejecutada con una semilla fija (\texttt{random\_state=42}), preservando una distribución representativa: de las 20 instancias de prueba, 9 corresponden a la clase \texttt{Exitoso} y 11 a la clase \texttt{Fracaso}.

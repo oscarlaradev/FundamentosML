@@ -1,0 +1,96 @@
+\chapter{Fundamento Teórico y Modelo de Mínimos Cuadrados Ordinarios}
+\label{Cap:Fundamento_Teorico}
+
+En el ámbito del aprendizaje automático supervisado (\textit{Supervised Machine Learning}), el algoritmo de \textbf{Regresión Lineal Simple} constituye el paradigma fundacional para la estimación y predicción de variables cuantitativas continuas a partir de una única variable explicativa \parencite{Montgomery2021,Hastie2009}. El objetivo primordial radica en descubrir la relación funcional subyacente entre una variable independiente $X$ y una variable dependiente o respuesta $Y$.
+
+\section{Planteamiento del Modelo Matemático}
+
+Sea un conjunto de datos bivariado conformado por $N$ pares de observaciones muestrales:
+\begin{equation}
+\label{eq:dataset}
+\mathcal{D} = \big\{ (x_i, y_i) \big\}_{i=1}^{N} \subset \mathbb{R} \times \mathbb{R}
+\end{equation}
+
+El modelo teórico postula que la variable dependiente $y_i$ se relaciona de manera lineal con la variable predictora $x_i$, sujeta a una componente aleatoria no observable denominada error estocástico o perturbación ($\varepsilon_i$):
+\begin{equation}
+\label{eq:modelo_poblacional}
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \quad i = 1, 2, \dots, N
+\end{equation}
+donde:
+\begin{itemize}
+    \item $\beta_0 \in \mathbb{R}$: Representa el \textbf{intercepto} u ordenada al origen poblacional (el valor esperado de $Y$ cuando $X = 0$).
+    \item $\beta_1 \in \mathbb{R}$: Denota la \textbf{pendiente} o coeficiente de regresión poblacional (la variación marginal promedio de $Y$ ante un incremento unitario en $X$).
+    \item $\varepsilon_i \in \mathbb{R}$: Es el término de error aleatorio, el cual, de acuerdo con los supuestos de Gauss-Markov, satisface $\mathbb{E}[\varepsilon_i] = 0$, $\mathrm{Var}(\varepsilon_i) = \sigma^2$ y $\mathrm{Cov}(\varepsilon_i, \varepsilon_j) = 0$ para $i \neq j$ \parencite{Bishop2006}.
+\end{itemize}
+
+El valor predicho o estimado por el modelo para una observación $x_i$ se denota como $\hat{y}_i$:
+\begin{equation}
+\label{eq:modelo_ajustado}
+\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i
+\end{equation}
+
+\section{Deducción Analítica por Mínimos Cuadrados Ordinarios (MCO)}
+
+El método de \textbf{Mínimos Cuadrados Ordinarios} (\textit{Ordinary Least Squares}, OLS) busca estimar los coeficientes $\hat{\beta}_0$ y $\hat{\beta}_1$ que minimicen la discrepancia global entre los valores observados $y_i$ y los estimados $\hat{y}_i$. Dicha discrepancia se cuantifica a través del residuo muestral $e_i$:
+\begin{equation}
+\label{eq:residuo}
+e_i = y_i - \hat{y}_i = y_i - (\hat{\beta}_0 + \hat{\beta}_1 x_i)
+\end{equation}
+
+La función objetivo de pérdida a minimizar corresponde a la \textbf{Suma de los Cuadrados de los Residuos} ($S$ o $SSR$):
+\begin{equation}
+\label{eq:funcion_costo_ssr}
+S(\hat{\beta}_0, \hat{\beta}_1) = \sum_{i=1}^{N} e_i^2 = \sum_{i=1}^{N} \big( y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i \big)^2
+\end{equation}
+
+\begin{definicion}[title={$\blacktriangleright$\ Condición de Optimalidad}]
+Dado que $S(\hat{\beta}_0, \hat{\beta}_1)$ es una función estrictamente convexa con respecto a ambos parámetros, el mínimo global se encuentra igualando las derivadas parciales de primer orden a cero (ecuaciones normales).
+\end{definicion}
+
+\subsection{Derivación Respecto al Intercepto \texorpdfstring{$\hat{\beta}_0$}{beta\_0}}
+
+Aplicando la regla de la cadena sobre la Ecuación \eqref{eq:funcion_costo_ssr}:
+\begin{align}
+\frac{\partial S}{\partial \hat{\beta}_0} &= \sum_{i=1}^{N} 2\big( y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i \big)(-1) = -2 \sum_{i=1}^{N} \big( y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i \big) = 0
+\end{align}
+
+Dividiendo entre $-2$ y distribuyendo el operador sumatoria:
+\begin{equation}
+\sum_{i=1}^{N} y_i - N\hat{\beta}_0 - \hat{\beta}_1 \sum_{i=1}^{N} x_i = 0
+\end{equation}
+
+Dividiendo toda la expresión por $N$ e introduciendo las medias aritméticas muestrales $\bar{x} = \frac{1}{N}\sum x_i$ y $\bar{y} = \frac{1}{N}\sum y_i$:
+\begin{equation}
+\label{eq:formula_b0}
+\bar{y} - \hat{\beta}_0 - \hat{\beta}_1 \bar{x} = 0 \implies \hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}
+\end{equation}
+
+\subsection{Derivación Respecto a la Pendiente \texorpdfstring{$\hat{\beta}_1$}{beta\_1}}
+
+Diferenciando $S$ con respecto a $\hat{\beta}_1$:
+\begin{align}
+\frac{\partial S}{\partial \hat{\beta}_1} &= \sum_{i=1}^{N} 2\big( y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i \big)(-x_i) = -2 \sum_{i=1}^{N} x_i \big( y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i \big) = 0
+\end{align}
+
+Sustituyendo el valor obtenido de $\hat{\beta}_0$ de la Ecuación \eqref{eq:formula_b0}:
+\begin{equation}
+\sum_{i=1}^{N} x_i \Big( y_i - (\bar{y} - \hat{\beta}_1 \bar{x}) - \hat{\beta}_1 x_i \Big) = 0
+\end{equation}
+\begin{equation}
+\sum_{i=1}^{N} x_i \Big( (y_i - \bar{y}) - \hat{\beta}_1 (x_i - \bar{x}) \Big) = 0
+\end{equation}
+
+Aprovechando la propiedad matemática $\sum_{i=1}^{N} \bar{x}(y_i - \bar{y}) = 0$ y $\sum_{i=1}^{N} \bar{x}(x_i - \bar{x}) = 0$, se puede expresar la sumatoria centrada en las medias:
+\begin{equation}
+\sum_{i=1}^{N} (x_i - \bar{x})(y_i - \bar{y}) - \hat{\beta}_1 \sum_{i=1}^{N} (x_i - \bar{x})^2 = 0
+\end{equation}
+
+Despejando directamente el estimador de la pendiente $\hat{\beta}_1$:
+\begin{equation}
+\label{eq:formula_b1}
+\hat{\beta}_1 = \frac{\sum_{i=1}^{N} (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{N} (x_i - \bar{x})^2} = \frac{\mathrm{Cov}(X, Y)}{\mathrm{Var}(X)}
+\end{equation}
+
+\begin{observacion}
+Las Ecuaciones \eqref{eq:formula_b0} y \eqref{eq:formula_b1} demuestran la solución analítica cerrada de mínimos cuadrados ordinarios. A diferencia de problemas multidimensionales o no lineales que requieren algoritmos numéricos iterativos como el Descenso por Gradiente (\textit{Gradient Descent}), en regresión lineal simple se obtiene la solución global óptima en una sola pasada algebraica.
+\end{observacion}

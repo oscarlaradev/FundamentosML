@@ -1,0 +1,82 @@
+\chapter{Fundamentos, Anatomía y Estructura de la Matriz de Confusión}
+\label{Cap:Fundamentos_Anatomia}
+
+En el aprendizaje automático supervisado, el objetivo primordial consiste en inducir clasificadores capaces de generalizar adecuadamente sobre datos no observados. No obstante, cuantificar qué significa ``adecuadamente'' requiere herramientas de diagnóstico mucho más sensibles y reveladoras que un simple porcentaje de aciertos globales \parencite{Hastie2009}. La \textbf{Matriz de Confusión} constituye la estructura angular y fundacional sobre la cual se erige la totalidad de la teoría de evaluación de clasificadores discretos.
+
+\section{El Problema de la Evaluación y la Paradoja de la Exactitud}
+
+Históricamente, la métrica intuitiva por excelencia ha sido la exactitud global (\textit{Accuracy}). Sin embargo, en problemas del mundo real caracterizados por un severo desbalance de clases (como el diagnóstico de enfermedades raras, la detección de fraudes bancarios o la predicción de fallas críticas en sistemas de ingeniería), la exactitud presenta una limitación metodológica fatal conocida como la \textit{Paradoja de la Exactitud} (\textit{Accuracy Paradox}) \parencite{Chicco2020}.
+
+\begin{ejemplo}[title=La Paradoja de la Exactitud en Escenarios Desbalanceados]
+Considérese una población médica de $10,000$ pacientes donde la prevalencia de una patología grave es del $1\%$ ($100$ enfermos y $9,900$ sanos). Un modelo trivial y degenerado que prediga sistemáticamente que \textbf{todo paciente está sano} obtendrá:
+\begin{equation}
+\text{Accuracy} = \frac{9,900}{10,000} = 99.0\%
+\end{equation}
+A pesar de exhibir un deslumbrante $99\%$ de exactitud, el modelo es absolutamente inútil y peligroso: omite al $100\%$ de los enfermos (cero verdaderos positivos). Este fenómeno evidencia la imperiosa necesidad de descomponer los aciertos y los errores según su naturaleza específica.
+\end{ejemplo}
+
+\section{Definición Formal del Espacio Binario}
+
+Sea $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^N$ un conjunto de evaluación donde cada instancia posee una etiqueta verdadera $y_i \in \{0, 1\}$ y el clasificador asigna una predicción $\hat{y}_i \in \{0, 1\}$. 
+
+\begin{definicion}[title=Matriz de Confusión Binaria]
+La matriz de confusión $\mathbf{C} \in \mathbb{N}_0^{2 \times 2}$ es una tabla de contingencia bidimensional cuyos elementos $C_{ij}$ representan la cardinalidad del conjunto de instancias cuya clase verdadera es la categoría $i$ y fueron clasificadas en la categoría $j$:
+\begin{equation}
+C_{ij} = \sum_{k=1}^N \mathbb{I}(y_k = i) \cdot \mathbb{I}(\hat{y}_k = j)
+\end{equation}
+donde $\mathbb{I}(\cdot)$ es la función indicatriz lógica \parencite{Powers2011}.
+\end{definicion}
+
+Convencionalmente, asignando el índice $1$ a la clase de interés (positiva) y $0$ a la clase de referencia (negativa), la matriz se descompone en cuatro cuadrantes cardinales.
+
+\section{Los Cuatro Cuadrantes Cardinales}
+
+\begin{enumerate}[\bfseries 1.]
+    \item \textbf{Verdaderos Positivos ($TP$, \textit{True Positives})}: Instancias que pertenecen a la clase positiva ($y=1$) y fueron correctamente etiquetadas como positivas ($\hat{y}=1$). En negocios, representan transacciones fraudulentas detectadas oportunamente o empresas viables identificadas con acierto.
+    \item \textbf{Verdaderos Negativos ($TN$, \textit{True Negatives})}: Instancias que pertenecen a la clase negativa ($y=0$) y fueron correctamente etiquetadas como negativas ($\hat{y}=0$). Representan clientes sanos clasificados como sanos.
+    \item \textbf{Falsos Positivos ($FP$, \textit{False Positives})}: Instancias que en realidad son negativas ($y=0$) pero que el algoritmo clasificó erróneamente como positivas ($\hat{y}=1$). Se conoce formalmente en la teoría estadística de Neyman-Pearson como \textbf{Error de Tipo I} (falsa alarma).
+    \item \textbf{Falsos Negativos ($FN$, \textit{False Negatives})}: Instancias que en realidad son positivas ($y=1$) pero que el algoritmo dictaminó incorrectamente como negativas ($\hat{y}=0$). Se denomina \textbf{Error de Tipo II} (falso rechazo u omisión).
+\end{enumerate}
+
+\section{Totales Marginales y Parámetros Poblacionales}
+
+Al colapsar las filas y columnas de la matriz de confusión mediante sumas marginales, surgen magnitudes fundamentales para el cálculo de probabilidades condicionales:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\caption{Totales marginales y definiciones poblacionales de la matriz de confusión.}
+\label{tab:marginales}
+\begin{tabularx}{\linewidth}{lp{3.5cm}Y}
+\toprule
+\textbf{Magnitud Marginal} & \textbf{Expresión Algebraica} & \textbf{Interpretación Teórica} \\
+\midrule
+Condición Positiva Real ($P$) & $P = TP + FN$ & Total de instancias que verdaderamente pertenecen a la clase positiva. \\
+Condición Negativa Real ($N$) & $N = FP + TN$ & Total de instancias que verdaderamente pertenecen a la clase negativa. \\
+Positivos Predichos ($P^*$) & $P^* = TP + FP$ & Total de alertas o predicciones positivas emitidas por el clasificador. \\
+Negativos Predichos ($N^*$) & $N^* = FN + TN$ & Total de predicciones negativas emitidas por el clasificador. \\
+Población Total ($\text{Total}$) & $\text{Total} = P + N$ & Volumen total de la muestra de evaluación ($N_{\text{eval}}$). \\
+Prevalencia Basal ($\text{Prev}$) & $\text{Prev} = \frac{P}{\text{Total}}$ & Probabilidad a priori incondicional de la clase positiva en la población. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{importante}[title=Propiedad Cardinal de Conservación Muestral]
+La suma de los cuatro cuadrantes preserva de manera exacta e invariable el tamaño de la muestra de prueba:
+\begin{equation}
+TP + TN + FP + FN = P + N = P^* + N^* = \text{Total}
+\end{equation}
+Esta identidad garantiza que cualquier métrica derivada sea una función normalizada y acotada del espacio de probabilidades conjuntas.
+\end{importante}
+
+\section{Representación Gráfica y Anatomía Operacional}
+
+En la Figura \ref{fig:anatomia_matriz} se ilustra la arquitectura bidimensional de la matriz de confusión, esquematizando la correspondencia entre los cuadrantes cardinales y los márgenes de decisión probabilística.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_anatomia_matriz_confusion.png}
+\caption{Estructura anatómica y márgenes operacionales de la matriz de confusión binaria, detallando las relaciones horizontales (condición real) y verticales (predicción del modelo).}
+\label{fig:anatomia_matriz}
+\end{figure}

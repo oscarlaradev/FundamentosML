@@ -1,0 +1,125 @@
+\chapter[Errores en Sistemas de Medición (MSA)]{Errores en Sistemas de Medición: MSA (\textit{Measurement System Analysis}) y Calidad Metrológica de Datos}
+
+Incluso cuando un flujo de entrenamiento carece por completo de \emph{Data Leakage} y utiliza una métrica de pérdida adecuada, todo modelo supervisado hereda las imperfecciones físicas del mecanismo mediante el cual se capturaron los atributos $X$ y las etiquetas $Y$. En estadística industrial, ciencia de datos aplicada y control de calidad, el estudio formal de estos errores antes de modelar se conoce como \textbf{MSA} (\emph{Measurement System Analysis}, Análisis del Sistema de Medición) \parencite{montgomery2020introduction}.
+
+\section{Conexión entre MSA y el Error Irreducible de Machine Learning}
+
+\begin{definicion}[title={Análisis del Sistema de Medición (MSA)}]
+El \textbf{MSA} es el conjunto de técnicas experimentales y estadísticas diseñadas para cuantificar cuánta de la variación observada en un conjunto de datos proviene del fenómeno físico real ($\sigma_{\text{proceso}}^2$) y cuánta es ruido espurio inyectado por el instrumento, el algoritmo de registro o los operadores humanos ($\sigma_{\text{MSA}}^2$) \parencite{montgomery2020introduction}.
+\end{definicion}
+
+Si $\sigma_{\text{total}}^2$ denota la varianza medida total de una variable crítica registrada en el \emph{dataset}, la partición fundamental del MSA establece:
+\begin{equation}
+    \sigma_{\text{total}}^2 = \sigma_{\text{proceso}}^2 + \sigma_{\text{MSA}}^2
+\end{equation}
+De manera paralela a la descomposición sesgo-varianza estudiada en el Capítulo~2, la varianza metrológica $\sigma_{\text{MSA}}^2$ pasa a integrar directamente el piso de error irreducible $\sigma_\varepsilon^2$.
+
+\section{Los Cinco Componentes del Error Metrológico (MSA)}
+
+Todo sistema de captura de datos ---ya sea un sensor IoT, un equipo médico de laboratorio o un formulario humano de etiquetado--- experimenta cinco fuentes diferenciadas de error \parencite{montgomery2020introduction}:
+
+\begin{enumerate}
+    \item \textbf{Sesgo Instrumental (\textit{Bias}):} Diferencia sistemática entre el promedio de mediciones repetidas sobre un patrón de referencia y su valor certificado verdadero. En ML equivale al error aditivo sistemático ($\text{MBE} \neq 0$) observado en el Experimento~2.
+    \item \textbf{Linealidad:} Variación del sesgo del sensor a lo largo del rango operativo (por ejemplo, un sensor térmico preciso a $25\,^\circ\text{C}$ pero con error creciente a $120\,^\circ\text{C}$).
+    \item \textbf{Estabilidad (\textit{Stability / Drift}):} Desplazamiento gradual del sesgo a lo largo del tiempo por desgaste o descalibración del instrumento, lo cual en producción origina directamente \emph{covariate drift} y degradación progresiva del modelo.
+    \item \textbf{Repetibilidad (\textit{Equipment Variation, EV}):} Variabilidad intrínseca observada cuando un mismo instrumento y un mismo operador miden reiteradamente la misma pieza u objeto bajo idénticas condiciones ($\sigma_{\text{rep}}^2$).
+    \item \textbf{Reproducibilidad (\textit{Appraiser Variation, AV}):} Variabilidad adicional introducida cuando cambian los operadores, turnos, cámaras, hospitales o estaciones que generan los datos ($\sigma_{\text{reprod}}^2$).
+\end{enumerate}
+
+Combinando repetibilidad y reproducibilidad se obtiene el indicador estándar \textbf{Gauge R\&R}:
+\begin{equation}
+    \sigma_{\text{MSA}}^2 = \sigma_{\text{rep}}^2 + \sigma_{\text{reprod}}^2,
+    \qquad
+    \%\text{GRR} = \frac{\sigma_{\text{MSA}}}{\sigma_{\text{total}}} \times 100\%,
+    \qquad
+    \text{ndc} = \left\lfloor 1.41\,\frac{\sigma_{\text{proceso}}}{\sigma_{\text{MSA}}} \right\rfloor
+\end{equation}
+donde $\text{ndc}$ (\emph{number of distinct categories}) mide cuántos niveles reales distintos logra discernir el sistema de medición por encima de su propio ruido.
+
+\begin{table}[!ht]
+\centering
+\caption{Criterios estándar del estudio MSA / Gauge R\&R (AIAG) e implicación en Machine Learning.}
+\label{tab:criterios_msa}
+\small
+\begin{tabularx}{\textwidth}{@{}l c c Y@{}}
+\toprule
+\textbf{Clasificación MSA} & \textbf{$\%$GRR} & \textbf{$\text{ndc}$ mínimo} & \textbf{Impacto Directo sobre el Modelo de ML} \\
+\midrule
+\textbf{Aceptable} & $< 10\%$ & $\ge 14$ & Señal limpia; el MSE se aproxima al límite físico real y las variables conservan poder predictivo. \\
+\textbf{Marginal} & $10\% \text{ a } 30\%$ & $5 \text{ a } 13$ & Pérdida apreciable de precisión; exige regularización o promediado de múltiples lecturas. \\
+\textbf{Inaceptable} & $> 30\%$ & $< 5$ & Ruido dominante; atenuación severa de coeficientes ($\hat{\beta}$) y falsas correlaciones. No modelar sin recalibrar captura. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Atenuación de Regresión por Errores en Variables}
+
+Cuando el error MSA contamina a una variable explicativa de entrada ($X_{\text{obs}} = X_{\text{real}} + \eta$, con $\text{Var}(\eta) = \sigma_{\text{MSA},X}^2$) en una relación lineal real $Y = \alpha + \beta X_{\text{real}} + \varepsilon$, el estimador clásico de Mínimos Cuadrados Ordinarios \emph{no produce un estimado insesgado de $\beta$}, sino un coeficiente sistemáticamente encogido hacia cero (\emph{Attenuation Bias}) \parencite{fuller1987measurement}:
+\begin{equation}
+    \operatorname{plim}_{n\to\infty}\hat{\beta}_{\text{OLS}} = \beta \left( \frac{\text{Var}(X_{\text{real}})}{\text{Var}(X_{\text{real}}) + \sigma_{\text{MSA},X}^2} \right) = \beta\,\lambda_{\text{fiabilidad}}
+\end{equation}
+con $\lambda_{\text{fiabilidad}} < 1$. Además, si los metadatos del dispositivo de medición (por ejemplo, el identificador del equipo defectuoso o del operador) quedan registrados en la tabla, los árboles de decisión o redes neuronales pueden cometer \textbf{fuga por artefacto de medición}, aprendiendo qué aparato generó el dato en lugar de la física del problema \parencite{kapoor2023leakage}.
+
+\section{Validación Experimental del Deterioro MSA (Experimento 3)}
+
+Para cuantificar simultáneamente la atenuación de pendiente y la explosión del error real, el \textbf{Experimento 3} de \texttt{simulacion\_leakage\_errores.py} simuló el proceso $Y = 10 + 2.5\,X_{\text{real}} + \varepsilon$ ($\sigma_{\text{proc}} = 1.0$, $\text{Var}(X_{\text{real}}) = 130.61$) bajo cuatro regímenes crecientes de ruido MSA ($\sigma_{\text{rep}}, \sigma_{\text{reprod}}$). Los resultados verificados se presentan en la Tabla~\ref{tab:resultados_msa_exp3} y se grafican en la Figura~\ref{fig:impacto_msa}.
+
+\begin{table}[!ht]
+\centering
+\caption{Impacto cuantitativo de la degradación MSA sobre $\hat{\beta}$ y el error real (Experimento 3).}
+\label{tab:resultados_msa_exp3}
+\small
+\begin{tabularx}{\textwidth}{@{}Y r r r r r@{}}
+\toprule
+\textbf{Régimen MSA Evaluado} & $\sigma_{\text{MSA}}$ & \textbf{$\%$GRR} & $\hat{\beta}_{\text{OLS}}$ \textbf{(real $2.500$)} & $\text{MSE}_{\text{real}}$ & $\text{RMSE}_{\text{real}}$ \\
+\midrule
+Sistema Ideal (sin ruido MSA) & $0.000$ & $0.00\%$ & $2.498$ & $1.007$ & $1.003$ \\
+MSA Excelente ($\%$GRR $< 10\%$) & $1.000$ & $8.72\%$ & $2.487$ & $7.561$ & $2.750$ \\
+MSA Marginal ($10\%\text{--}30\%$) & $3.000$ & $25.39\%$ & $2.333$ & $52.060$ & $7.215$ \\
+MSA Inaceptable ($\%$GRR $> 30\%$) & $6.920$ & $51.80\%$ & $1.890$ & $184.102$ & $13.568$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.88\textwidth,
+    height=6.0cm,
+    xlabel={Porcentaje de Variación Gauge R\&R ($\%$GRR)},
+    ylabel={$\text{RMSE}_{\text{real}}$ sobre $Y$ verdadero},
+    xmin=-2, xmax=56,
+    ymin=0, ymax=18.0,
+    grid=both,
+    grid style={IcdiaRule!45, dashed},
+    legend pos=south east,
+    legend style={draw=IcdiaRule, fill=white, font=\scriptsize},
+    tick label style={font=\footnotesize},
+    label style={font=\small\bfseries, color=IcdiaDark}
+]
+% Zona verde Aceptable (<10%), Amarilla Marginal (10-30%), Roja Inaceptable (>30%)
+\fill[IcdiaTealLight!55] (axis cs:0,0) rectangle (axis cs:10,18.0);
+\fill[IcdiaOrangeLight!75] (axis cs:10,0) rectangle (axis cs:30,18.0);
+\fill[IcdiaRedLight!55] (axis cs:30,0) rectangle (axis cs:56,18.0);
+
+\addplot[color=IcdiaDark, mark=*, line width=1.6pt] coordinates {
+    (0.00, 1.003)
+    (8.72, 2.750)
+    (25.39, 7.215)
+    (51.80, 13.568)
+};
+\addlegendentry{$\text{RMSE}_{\text{real}}$ (Exp. 3)}
+
+\node[font=\tiny\bfseries, text=IcdiaTeal, anchor=north] at (axis cs:5, 17.3) {Aceptable};
+\node[font=\tiny\bfseries, text=IcdiaOrange, anchor=north] at (axis cs:20, 17.3) {Marginal ($10\text{--}30\%$)};
+\node[font=\tiny\bfseries, text=IcdiaRed, anchor=north] at (axis cs:43, 17.3) {Inaceptable ($>30\%$)};
+\node[font=\tiny, text=IcdiaDark, anchor=south east] at (axis cs:24.8, 7.5) {$\hat{\beta}=2.333$};
+\node[font=\tiny, text=IcdiaRed, anchor=south east] at (axis cs:50.5, 13.8) {$\hat{\beta}=1.890$ (-24.4\%)};
+\end{axis}
+\end{tikzpicture}
+\caption{Incremento no lineal del $\text{RMSE}_{\text{real}}$ y atenuación de la pendiente $\hat{\beta}$ conforme se degrada la calidad metrológica del sistema de medición ($\%$GRR).}
+\label{fig:impacto_msa}
+\end{figure}
+
+El experimento confirma una lección medular de ingeniería en ciencia de datos: cuando el $\%$GRR alcanza $51.80\%$, el modelo subestima la relación física real en un $24.4\%$ ($\hat{\beta} = 1.890$ frente a $2.500$) y su error cuadrático medio se multiplica por más de $182$ veces ($1.007 \to 184.102$), imposibilitando cualquier predicción confiable sin corregir primero el sistema de instrumentación.

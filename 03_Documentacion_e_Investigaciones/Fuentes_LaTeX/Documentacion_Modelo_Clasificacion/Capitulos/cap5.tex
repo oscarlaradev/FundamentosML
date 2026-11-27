@@ -1,0 +1,64 @@
+\chapter{Diseño Profesional de Tablas de Datos}
+\label{Cap:Diseno_Tablas}
+
+La presentación de información tabular en reportes técnicos y artículos científicos debe priorizar la legibilidad tipográfica y la economía visual. En este capítulo se ilustra el uso del paquete \textsf{booktabs} y el entorno elástico \textsf{tabularx}.
+
+\section{Principios de Tipografía Tabular}
+
+Siguiendo las directrices editoriales modernas para la publicación científica en ingeniería, el diseño de tablas debe respetar tres reglas cardinales:
+
+\begin{enumerate}[\bfseries 1.]
+    \item \textbf{Prohibición de líneas verticales}: Nunca se deben trazar líneas verticales de separación (\texttt{|}). La alineación columnar y el espaciado horizontal proporcionan una delimitación natural de los datos.
+    \item \textbf{Jerarquía de líneas horizontales}: Se emplean tres tipos principales de reglas horizontales: \texttt{\textbackslash toprule} (borde superior grueso), \texttt{\textbackslash midrule} (separador de cabecera) y \texttt{\textbackslash bottomrule} (cierre inferior).
+    \item \textbf{Ubicación superior del título}: El comando \texttt{\textbackslash caption\{...\}} debe posicionarse siempre en la parte superior de la tabla, a diferencia de las figuras cuyo epígrafe se ubica en la base.
+\end{enumerate}
+
+\section{Tabla Estándar con \texttt{booktabs}}
+
+En la Tabla \ref{tab:pruebas_no_parametricas} se sintetiza la taxonomía clásica para la selección de pruebas de hipótesis estadísticas no paramétricas en ciencia de datos.
+
+\begin{table}[H]
+\centering
+\caption{Criterio de selección para pruebas estadísticas no paramétricas}
+\label{tab:pruebas_no_parametricas}
+\small
+\begin{tabularx}{\linewidth}{p{2.6cm}YY}
+\toprule
+\textbf{Muestras} & \textbf{Datos Relacionados (Pareados)} & \textbf{Datos Independientes} \\
+\midrule
+Dos muestras ($k = 2$) & Wilcoxon Signed-Rank Test & Mann-Whitney $U$ Test \\
+\addlinespace
+Múltiples ($k \ge 3$) & Friedman Test & Kruskal-Wallis Test \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tabla Elástica con \texttt{tabularx} y Autoajuste}
+
+Cuando las descripciones de las celdas contienen párrafos extensos que pueden sobrepasar el margen lateral, se emplea el entorno \texttt{tabularx} con la columna tipo \texttt{Y} (definida en el preámbulo como una columna elástica con alineación izquierda y justificación protegida).
+
+En la Tabla \ref{tab:instancias_benchmark} se resumen las instancias de prueba utilizadas en la literatura especializada para la evaluación de algoritmos de optimización combinatoria \parencite{Garcia2024}.
+
+\begin{table}[H]
+\centering
+\caption{Resumen de instancias de prueba y tráfico de red analizados}
+\label{tab:instancias_benchmark}
+\small
+\begin{tabularx}{\linewidth}{lYcccc}
+\toprule
+\textbf{Instancia} & \textbf{Referencia} & \textbf{$n$} & \textbf{70\%} & \textbf{80\%} & \textbf{Total} \\
+\midrule
+15A-C & García Ruiz et al. \parencite{Garcia2024} & 15 & 60 & 60 & 180 \\
+20A-C & García Ruiz et al. \parencite{Garcia2024} & 20 & 60 & 60 & 180 \\
+25A-C & García Ruiz et al. \parencite{Garcia2024} & 25 & 60 & 60 & 180 \\
+30A-C & García Ruiz et al. \parencite{Garcia2024} & 30 & 60 & 60 & 180 \\
+35A-C & García Ruiz et al. \parencite{Garcia2024} & 35 & 60 & 60 & 180 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Total de Evaluaciones:}} & \multicolumn{4}{r}{\textbf{900}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{ejemplo}[title=Ejemplo: Formato Numérico y Unidades]
+Al reportar métricas de desempeño, mantenga constante la cantidad de cifras decimales significativas (típicamente entre 2 y 4 decimales) e indique las unidades de medición explícitamente en la cabecera de la columna correspondiente.
+\end{ejemplo}
